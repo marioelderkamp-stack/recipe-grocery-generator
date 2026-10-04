@@ -39,7 +39,6 @@ function fetchTable(table) {
     "-sS", "-f",
     `${url}/rest/v1/${table}?select=*`,
     "-H", `apikey: ${key}`,
-    "-H", `Authorization: Bearer ${key}`,
   ], { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 });
   return JSON.parse(out);
 }
