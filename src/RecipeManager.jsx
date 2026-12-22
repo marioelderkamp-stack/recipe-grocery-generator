@@ -1,20 +1,22 @@
 import { useState, useMemo } from "react";
-import { Plus, Search, Pencil, Trash2, ChevronDown, ChevronUp, Carrot, Beef, Fish } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, ChevronDown, ChevronUp, Carrot, Beef, Fish, Sparkles } from "lucide-react";
 import { TAGS } from "./data.js";
 import { tagColor, toReferenceSix } from "./lib.js";
 import { generateBtnStyle, navBtnStyle, inputStyle } from "./styles.js";
 import Modal from "./Modal.jsx";
+import AiImportModal from "./AiImportModal.jsx";
 
 // Same tag icons as the day-grid in App.jsx (Beef/Fish for vlees/vis, Carrot
 // as the default for veg/anything else) so a recipe reads the same way in
 // both places, not just as a color dot here.
 const TAG_ICONS = { vlees: Beef, vis: Fish };
 
-export default function RecipeManager({ recipes, editing, setEditing, onRemove, onClose }) {
+export default function RecipeManager({ recipes, editing, setEditing, onRemove, onAiImport, onClose }) {
   const [statusTab, setStatusTab] = useState("actief"); // "actief" | "gepauzeerd"
   const [query, setQuery] = useState("");
   const [tagFilter, setTagFilter] = useState("all");
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [aiImportOpen, setAiImportOpen] = useState(false);
   // Every recipe starts folded to just its name — ingredients/instructions
   // are the "details" a tap reveals, one recipe at a time, matching the
   // day-grid's own expand-on-tap pattern rather than always showing everything.
@@ -54,10 +56,23 @@ export default function RecipeManager({ recipes, editing, setEditing, onRemove, 
           on an expanded recipe, and needs that form to open over whatever
           view is currently showing, not just this one. */}
       {!editing && (
-        <button className="ledger-btn" onClick={startNew} style={{ ...generateBtnStyle, background: "#5C7A5E", marginBottom: 20 }}>
-          <Plus size={16} /> Nieuw recept toevoegen
-        </button>
+        <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+          <button className="ledger-btn" onClick={startNew} style={{ ...generateBtnStyle, background: "#5C7A5E" }}>
+            <Plus size={16} /> Nieuw recept toevoegen
+          </button>
+          <button
+            className="ledger-btn"
+            onClick={() => setAiImportOpen(true)}
+            aria-label="Recept importeren met AI"
+            title="Recept importeren met AI"
+            style={{ ...generateBtnStyle, background: "#8B5FA6", width: 52, flexShrink: 0 }}
+          >
+            <Sparkles size={18} />
+          </button>
+        </div>
       )}
+
+      {aiImportOpen && <AiImportModal onImport={onAiImport} onClose={() => setAiImportOpen(false)} />}
 
       {!editing && recipes.length > 0 && (
         <div style={{ display: "flex", gap: 6, marginBottom: 16, borderBottom: "1px solid #C9C2AE" }}>

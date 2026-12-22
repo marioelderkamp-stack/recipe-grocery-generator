@@ -51,3 +51,28 @@ re-run, won't duplicate rows):
 ```bash
 VITE_SUPABASE_URL=... VITE_SUPABASE_ANON_KEY=... VITE_HOUSEHOLD_SECRET=... npm run restore
 ```
+
+## AI recipe import
+
+The ✨ button in Recepten beheren lets you hand a recipe URL or pasted text
+to `supabase/functions/import-recipe`, which asks Claude to extract it into
+this app's own schema (ingredients scaled per person, Dutch names, no "met"
+in the title) and writes it — the same conventions a hand-entered recipe
+follows.
+
+Since the app has no login, this is a paid endpoint reachable by anyone with
+the link, so it's deliberately gated three ways: the `x-household-secret`
+header (same secret every write already requires), a 15-calls-per-24h cap
+tracked in `ai_import_log`, and a hard cap on how much page/text content
+ever reaches Claude per call. None of that is configurable from the UI on
+purpose — raise `MAX_CALLS_PER_DAY` in the function itself if 15/day is too
+tight.
+
+Deploy/update it with the Supabase CLI, and set its two secrets once (not
+`VITE_` vars — these stay server-side):
+
+```bash
+supabase functions deploy import-recipe
+supabase secrets set HOUSEHOLD_SECRET=...   # same value as VITE_HOUSEHOLD_SECRET
+supabase secrets set ANTHROPIC_API_KEY=...  # from console.anthropic.com
+```
