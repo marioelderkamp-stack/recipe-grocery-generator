@@ -32,7 +32,12 @@ const CLAUDE_MAX_TOKENS = 3000;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-household-secret",
+  // x-client-info is sent by supabase-js on every functions.invoke() call
+  // (client telemetry) — omitting it here makes the browser's CORS
+  // preflight block the real request before it ever reaches this function,
+  // which surfaces client-side as the opaque "Failed to send a request to
+  // the Edge Function" rather than any error this function itself returns.
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-household-secret, x-client-info",
 };
 
 const QUANTITY_RE = /^[0-9]+(,[0-9]+)?(g|ml|st)$/;
