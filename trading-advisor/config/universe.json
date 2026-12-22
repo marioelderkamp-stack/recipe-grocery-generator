@@ -1,0 +1,16 @@
+{
+  "_note": "Candidate stocks. 'symbol' is the Yahoo Finance ticker used for prices. Verify each one is tradable on DEGIRO before relying on a suggestion; DEGIRO availability is not checked by this app.",
+  "horizonTradingDays": 1,
+  "stocks": [
+    { "symbol": "ASML.AS", "name": "ASML", "degiroVerified": false },
+    { "symbol": "SHELL.AS", "name": "Shell", "degiroVerified": false },
+    { "symbol": "ADYEN.AS", "name": "Adyen", "degiroVerified": false },
+    { "symbol": "INGA.AS", "name": "ING Groep", "degiroVerified": false },
+    { "symbol": "AAPL", "name": "Apple", "degiroVerified": false },
+    { "symbol": "MSFT", "name": "Microsoft", "degiroVerified": false },
+    { "symbol": "NVDA", "name": "NVIDIA", "degiroVerified": false },
+    { "symbol": "KO", "name": "Coca-Cola", "degiroVerified": false },
+    { "symbol": "JNJ", "name": "Johnson & Johnson", "degiroVerified": false },
+    { "symbol": "NKE", "name": "Nike", "degiroVerified": false }
+  ]
+}

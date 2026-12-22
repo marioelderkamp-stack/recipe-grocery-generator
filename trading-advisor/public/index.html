@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading advisor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .stat b { display: block; font-size: 1.3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid #eee; }
+    .hit { color: #0a7d32; } .miss { color: #b3261e; } .pending { color: #777; }
+    .muted { color: #777; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Trading advisor</h1>
+  <div class="card" id="today">Laden…</div>
+  <div class="card">
+    <h2 style="font-size:1.1rem;margin-top:0">Hoe vaak klopt het?</h2>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:1.1rem;margin-top:0">Geschiedenis</h2>
+    <table>
+      <thead><tr><th>Datum</th><th>Aandeel</th><th>Advies</th><th>Rendement</th><th>Resultaat</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+  </div>
+  <p class="muted" id="disclaimer"></p>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = (n) => (n == null ? '–' : (n * 100).toFixed(1) + '%');
+    async function load() {
+      const state = await (await fetch('/api/state')).json();
+      const t = state.today;
+      document.getElementById('today').innerHTML = t
+        ? `<div class="muted">Advies voor ${esc(t.date)}</div>
+           <p style="font-size:1.2rem;margin:.5rem 0"><b>${esc(t.action.toUpperCase())}</b> ${esc(t.name)} <span class="muted">(${esc(t.symbol)})</span></p>
+           <div class="muted">${esc(t.reason)}</div>`
+        : 'Nog geen advies voor vandaag. Draai <code>npm run daily</code>.';
+      const a = state.accuracy;
+      document.getElementById('stats').innerHTML = [
+        ['Trefkans', pct(a.hitRate)],
+        ['Opgelost', a.resolved],
+        ['Wachtend', a.pending],
+        ['Koop-advies', pct(a.byAction.buy.hitRate)],
+        ['Verkoop-advies', pct(a.byAction.sell.hitRate)],
+      ].map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span class="muted">${esc(k)}</span></div>`).join('');
+      document.getElementById('history').innerHTML = state.history.map((s) => {
+        const res = s.status !== 'resolved' ? '<span class="pending">wacht</span>'
+          : s.hit ? '<span class="hit">klopt</span>' : '<span class="miss">klopt niet</span>';
+        const ret = s.status === 'resolved' ? (s.returnPct >= 0 ? '+' : '') + s.returnPct.toFixed(2) + '%' : '–';
+        return `<tr><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td>${esc(s.action)}</td><td>${ret}</td><td>${res}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" class="muted">Nog geen geschiedenis.</td></tr>';
+      document.getElementById('disclaimer').textContent = state.disclaimer;
+    }
+    load();
+  </script>
+</body>
+</html>
