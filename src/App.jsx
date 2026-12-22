@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, RefreshCw, Plus, Minus, X, Menu, Loader2, Ch
 import { supabase } from "./supabaseClient";
 import { dstr, fmtDate, startOfWeek, addDays, defaultPersonsForSpan, EVENING_PERSONS, prepConstraintForDay, matchesPrepConstraint, tagColor, STORE_DISPLAY_ORDER, assignStore, isRegular, isRecurringDue, compareByAisle, pickRandomRecipe, RECIPE_NAME_MAX_LENGTH, toPerPerson, toReferenceSix, scaleQuantity, scaleQuantityForShopping } from "./lib.js";
 import { DEFAULT_RECIPES, DAY_NAMES } from "./data.js";
-import { fetchRecipesFromDb, resolveIngredientIds, suspendRecipe as suspendRecipeApi, fetchRecurringItems, addGroceryOverride, removeGroceryOverride, setIngredientAisleCategory, setIngredientAvailability, updateDayPersons, updateDaySide, updateDaySidePersons, updateDayTwoDay } from "./api.js";
+import { fetchRecipesFromDb, resolveIngredientIds, suspendRecipe as suspendRecipeApi, fetchRecurringItems, addGroceryOverride, removeGroceryOverride, setIngredientAisleCategory, setIngredientAvailability, updateDayPersons, updateDaySide, updateDaySidePersons, updateDayTwoDay, importRecipeFromAi } from "./api.js";
 import { navBtnStyle, generateBtnStyle, inputStyle } from "./styles.js";
 
 // Icon shown next to a recipe's name in the day-grid, replacing what used to
@@ -1059,6 +1059,18 @@ export default function MealPlanner() {
   // beheren's own pencil, and the day-grid's own).
   const handleSaveRecipe = (draft) => (draft.id ? updateRecipe(draft.id, draft) : addRecipe(draft));
 
+  // The edge function writes the new recipe (and any new ingredients)
+  // server-side, so there's nothing to merge locally — just refetch. Throws
+  // the edge function's own Dutch error message straight through to the
+  // caller (RecipeManager shows it inline rather than the generic saveErr
+  // banner, since this failure is almost always "bad url" or "over today's
+  // AI-import cap", not a real save failure).
+  const handleAiImportRecipe = async (input) => {
+    const recipe = await importRecipeFromAi(input);
+    setRecipes(await fetchRecipesFromDb());
+    return recipe;
+  };
+
   // The day-grid's own edit entry point — same draft shape RecipeManager's
   // pencil builds, opening straight into editing (the pencil sits far
   // enough from the day-grid's other controls now to not need an "are you
@@ -1444,6 +1456,7 @@ export default function MealPlanner() {
             editing={editing}
             setEditing={setEditing}
             onRemove={removeRecipe}
+            onAiImport={handleAiImportRecipe}
             onClose={() => { setView("planner"); setEditing(null); }}
           />
         ) : view === "ingredients" ? (

@@ -2,6 +2,24 @@
 
 import { supabase } from "./supabaseClient";
 
+// Hands a recipe URL or pasted recipe text to the import-recipe edge
+// function, which asks Claude to extract it into Kookplan's own shape and
+// writes it server-side. Throws with the edge function's own Dutch error
+// message (bad url, over the daily AI-import cap, invalid extraction, etc.)
+// so the caller can show it directly rather than a generic failure.
+export async function importRecipeFromAi({ url, text }) {
+  const { data, error } = await supabase.functions.invoke("import-recipe", { body: { url, text } });
+  if (error) {
+    // supabase-js only gives the HTTP status on a non-2xx response, not the
+    // JSON body we actually return the Dutch error message in — fetch it
+    // ourselves from the underlying response when available.
+    const detail = await error.context?.json?.().catch(() => null);
+    throw new Error(detail?.error || error.message);
+  }
+  if (!data?.success) throw new Error(data?.error || "onbekende fout bij importeren");
+  return data.recipe;
+}
+
 export async function fetchRecipesFromDb() {
   const { data, error } = await supabase
     .from("recipes")
