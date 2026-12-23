@@ -1,0 +1,17 @@
+{
+  "name": "trading-advisor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Daily trading suggestion (DEGIRO-tradable stocks) with accuracy tracking. Zero dependencies.",
+  "scripts": {
+    "daily": "node src/cli.mjs daily",
+    "evaluate": "node src/cli.mjs evaluate",
+    "report": "node src/cli.mjs report",
+    "serve": "node src/server.mjs",
+    "test": "node --test tests/unit.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
