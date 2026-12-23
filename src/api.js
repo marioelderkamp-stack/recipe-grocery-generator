@@ -183,28 +183,20 @@ export async function setIngredientAisleCategory(ingredientId, aisleCategory) {
   if (error) throw error;
 }
 
-// Household staples bought on a fixed weekly cadence (boter, koffie, wc
-// papier...) rather than driven by a recipe — see lib.js's isRecurringDue.
+// Household staples (boter, koffie, wc papier...) that are on the list every
+// week rather than driven by a recipe — see lib.js's stapleKind for what
+// interval_weeks means.
 
 export async function fetchRecurringItems() {
-  const { data, error } = await supabase.from("recurring_items").select("ingredient_id,interval_weeks,last_bought_week,ingredients(name)");
+  const { data, error } = await supabase.from("recurring_items").select("ingredient_id,interval_weeks,ingredients(name)");
   if (error) throw error;
   return data;
 }
 
-// Only touches interval_weeks — on an existing row this leaves
-// last_bought_week untouched, on a brand new one it stays null (due
-// immediately, on the assumption a freshly-tracked item isn't already
-// known to be in stock).
 export async function upsertRecurringItem(ingredientId, intervalWeeks) {
   const { error } = await supabase
     .from("recurring_items")
     .upsert({ ingredient_id: ingredientId, interval_weeks: intervalWeeks }, { onConflict: "ingredient_id" });
-  if (error) throw error;
-}
-
-export async function markRecurringItemBought(ingredientId, weekStart) {
-  const { error } = await supabase.from("recurring_items").update({ last_bought_week: weekStart }).eq("ingredient_id", ingredientId);
   if (error) throw error;
 }
 

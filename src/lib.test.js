@@ -11,8 +11,9 @@ import {
   tagColor,
   assignStore,
   isRegular,
-  weeksBetween,
-  isRecurringDue,
+  stapleKind,
+  STAPLE_KIND_INTERVAL,
+  splitGroceryColumns,
   parseQuantity,
   aggregateQuantities,
   toPerPerson,
@@ -203,33 +204,60 @@ describe("isRegular", () => {
   });
 });
 
-describe("weeksBetween", () => {
-  it("counts whole weeks between two week-start dates", () => {
-    expect(weeksBetween("2026-08-30", "2026-08-23")).toBe(1);
-    expect(weeksBetween("2026-09-20", "2026-08-23")).toBe(4);
+describe("stapleKind", () => {
+  it("is null for an item that isn't a staple", () => {
+    expect(stapleKind(null)).toBe(null);
+    expect(stapleKind(undefined)).toBe(null);
+    expect(stapleKind(0)).toBe(null);
   });
 
-  it("is zero for the same date", () => {
-    expect(weeksBetween("2026-08-23", "2026-08-23")).toBe(0);
+  it("is usual at 1, a suggestion for anything longer", () => {
+    expect(stapleKind(1)).toBe("usual");
+    expect(stapleKind(2)).toBe("suggestion");
+    expect(stapleKind(8)).toBe("suggestion");
+  });
+
+  it("round-trips through the stored interval", () => {
+    expect(stapleKind(STAPLE_KIND_INTERVAL.usual)).toBe("usual");
+    expect(stapleKind(STAPLE_KIND_INTERVAL.suggestion)).toBe("suggestion");
   });
 });
 
-describe("isRecurringDue", () => {
-  it("is due immediately when never bought", () => {
-    expect(isRecurringDue(4, null, "2026-08-23")).toBe(true);
+describe("splitGroceryColumns", () => {
+  const recurringItems = {
+    roomboter: { intervalWeeks: 1 },
+    eieren: { intervalWeeks: 1 },
+    koffie: { intervalWeeks: 1 },
+    olijfolie: { intervalWeeks: 2 },
+    "wc papier": { intervalWeeks: 3 },
+  };
+  const recipesPerUnit = { roomboter: 8, eieren: 3, koffie: 1, olijfolie: 10, "wc papier": 1 };
+  const split = (groceryList, extraItems = {}) => splitGroceryColumns({ groceryList, recurringItems, extraItems, recipesPerUnit });
+
+  it("always lists every staple when no recipe uses them", () => {
+    const { ingredients, usual, suggestions } = split([]);
+    expect(ingredients).toEqual([]);
+    expect(usual.map(([n]) => n)).toEqual(["roomboter", "eieren", "koffie"]);
+    expect(suggestions.map(([n]) => n)).toEqual(["olijfolie", "wc papier"]);
   });
 
-  it("is not due before the interval has elapsed", () => {
-    expect(isRecurringDue(4, "2026-08-02", "2026-08-23")).toBe(false);
+  it("keeps a usual regular (boter) under Gebruikelijk, amount included, when a recipe uses it", () => {
+    const { ingredients, usual } = split([["roomboter", ["7,5g"]], ["spinazie", ["375g"]]]);
+    expect(ingredients).toEqual([["spinazie", ["375g"]]]);
+    expect(usual).toContainEqual(["roomboter", ["7,5g"]]);
   });
 
-  it("is due once the interval has elapsed", () => {
-    expect(isRecurringDue(4, "2026-08-02", "2026-08-30")).toBe(true);
+  it("leaves other staples a recipe uses under Ingrediënten only", () => {
+    const { ingredients, usual, suggestions } = split([["eieren", ["3st"]], ["olijfolie", ["15ml"]]]);
+    expect(ingredients.map(([n]) => n)).toEqual(["eieren", "olijfolie"]);
+    expect(usual.map(([n]) => n)).toEqual(["roomboter", "koffie"]);
+    expect(suggestions.map(([n]) => n)).toEqual(["wc papier"]);
   });
 
-  it("weekly (interval 1) is due the very next week", () => {
-    expect(isRecurringDue(1, "2026-08-23", "2026-08-23")).toBe(false);
-    expect(isRecurringDue(1, "2026-08-23", "2026-08-30")).toBe(true);
+  it("skips a staple that was already added by hand", () => {
+    const { usual, suggestions } = split([], { koffie: true, "wc papier": true });
+    expect(usual.map(([n]) => n)).toEqual(["roomboter", "eieren"]);
+    expect(suggestions.map(([n]) => n)).toEqual(["olijfolie"]);
   });
 });
 

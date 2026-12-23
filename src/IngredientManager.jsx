@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Plus, Trash2, Leaf, Pencil, Check, Filter, X } from "lucide-react";
-import { STORE_ORDER, STORE_META, REGULAR_THRESHOLD, AISLE_ORDER, AISLE_LABELS, isRegular } from "./lib.js";
+import { STORE_ORDER, STORE_META, REGULAR_THRESHOLD, AISLE_ORDER, AISLE_LABELS, isRegular, stapleKind, STAPLE_KIND_INTERVAL } from "./lib.js";
 import { fetchIngredientsData, createIngredient, renameIngredient, mergeIngredient, deleteIngredient, setIngredientAvailability, setIngredientRecipesPerUnit, setIngredientAisleCategory, upsertRecurringItem, removeRecurringItem } from "./api.js";
 import { inputStyle, generateBtnStyle, navBtnStyle, labelStyle } from "./styles.js";
 import Modal from "./Modal.jsx";
@@ -19,7 +19,7 @@ const DEFAULT_FILTERS = {
   stores: { lidl: "any", ah: "any", ekoplaza: "any" },
   aisle: "any",
   regularity: "any",
-  recurring: "any",
+  staple: "any",
   usage: "any",
 };
 
@@ -85,16 +85,17 @@ function IngredientFilterModal({ filters, onChange, onClose }) {
           <option value="staple">{`Vaste voorraad (boven de ${REGULAR_THRESHOLD})`}</option>
         </select>
 
-        <label style={labelStyle}>Weken (terugkerend)</label>
+        <label style={labelStyle}>Vast op de lijst</label>
         <select
-          value={filters.recurring}
-          onChange={(e) => update({ recurring: e.target.value })}
-          aria-label="Filter op terugkerend"
+          value={filters.staple}
+          onChange={(e) => update({ staple: e.target.value })}
+          aria-label="Filter op vast op de lijst"
           style={{ ...inputStyle, marginTop: 0, marginBottom: 14 }}
         >
           <option value="any">Alle</option>
-          <option value="yes">Terugkerend</option>
-          <option value="no">Niet terugkerend</option>
+          <option value="usual">Gebruikelijk</option>
+          <option value="suggestion">Suggestie</option>
+          <option value="none">Niet vast</option>
         </select>
 
         <label style={labelStyle}>Gebruik</label>
@@ -133,13 +134,13 @@ const columnHeaderStyle = {
 // Column specs for whatever a row renders after Naam, one set per tab —
 // shared between the header's caption row and IngredientRow's fields below,
 // so a caption's flex share always matches its field's, keeping Winkels
-// (or Schap/Per aankoop/Weken) lined up directly under its own tab and
+// (or Schap/Per aankoop/Vast) lined up directly under its own tab and
 // caption instead of drifting off toward the row's far right edge.
 const BESCHIKBAARHEID_COLUMNS = STORE_ORDER.map((storeId) => ({ key: storeId, label: STORE_META[storeId].name, flex: 1 }));
 const AANVULLEND_COLUMNS = [
   { key: "aisle", label: "Schap", flex: 2 },
   { key: "rpu", label: "Aank.", flex: 1 },
-  { key: "recurring", label: "Weken", flex: 1 },
+  { key: "staple", label: "Vast", flex: 2 },
 ];
 const PROPS_TAB_COLUMNS = { beschikbaarheid: BESCHIKBAARHEID_COLUMNS, aanvullend: AANVULLEND_COLUMNS };
 const PROPS_TABS = [["beschikbaarheid", "Beschikbaarheid"], ["aanvullend", "Aanvullende info"]];
@@ -147,7 +148,7 @@ const PROPS_TABS = [["beschikbaarheid", "Beschikbaarheid"], ["aanvullend", "Aanv
 // Gebr./pencil/Naam stay fixed on the left; Beschikbaarheid/Aanvullende info
 // live in the right half as a segmented toggle (replacing the old full-width
 // underline tabs), with a caption row underneath naming whichever tab's
-// columns are showing (Lidl/AH/Ekoplaza, or Schap/Per aankoop/Weken) — see
+// columns are showing (Lidl/AH/Ekoplaza, or Schap/Per aankoop/Vast) — see
 // PROPS_TAB_COLUMNS, which IngredientRow's own tab switch below also reads
 // from, so a row's data always lines up under these captions. This replaces
 // the old per-column (i) popovers entirely: nothing here needs a tap to
@@ -233,7 +234,7 @@ function StoreStatusBadge({ storeId, status, onClick, disabled }) {
 }
 
 // Gebr./pencil/Naam render regardless of "tab" — only the columns after the
-// name switch between store availability and the Schap/Per aankoop/Weken
+// name switch between store availability and the Schap/Per aankoop/Vast
 // trio, matching IngredientColumnHeader above. Unlocking a row (the pencil)
 // unlocks all of its fields at once, tab-independent, so switching tabs
 // mid-edit keeps the row unlocked.
@@ -244,18 +245,18 @@ function StoreStatusBadge({ storeId, status, onClick, disabled }) {
 // badge used to write immediately, which meant a row being edited could
 // vanish out from under you the moment its badge no longer matched an active
 // filter — before you'd even finished deciding on it.
-function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur, onDelete, onToggleAvailability, onChangeRecipesPerUnit, onChangeRecurringWeeks, onChangeAisleCategory }) {
+function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur, onDelete, onToggleAvailability, onChangeRecipesPerUnit, onChangeStaple, onChangeAisleCategory }) {
   const [name, setName] = useState(ingredient.name);
   const [editing, setEditing] = useState(false);
   const [rpu, setRpu] = useState(String(ingredient.recipes_per_unit ?? 1));
-  const [recurringWeeks, setRecurringWeeks] = useState(String(ingredient.recurring_interval_weeks ?? 0));
   const [draftAvailability, setDraftAvailability] = useState({});
   const [draftAisle, setDraftAisle] = useState(null);
+  const [draftStaple, setDraftStaple] = useState(null);
   const originalRef = useRef(ingredient.name);
   const originalRpuRef = useRef(ingredient.recipes_per_unit ?? 1);
-  const originalRecurringRef = useRef(ingredient.recurring_interval_weeks ?? 0);
+  const currentStaple = stapleKind(ingredient.recurring_interval_weeks);
 
-  // Locked look shared by the Schap select and the two number inputs —
+  // Locked look shared by the Schap/Vast selects and the number input —
   // faded and inert until the pencil unlocks the row.
   const fieldStyle = {
     width: "100%", height: 26, borderRadius: 5, textAlign: "center", fontSize: 11,
@@ -269,9 +270,9 @@ function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur
   const startEditing = () => {
     originalRef.current = name;
     originalRpuRef.current = rpu;
-    originalRecurringRef.current = recurringWeeks;
     setDraftAvailability(availability || {});
     setDraftAisle(ingredient.aisle_category ?? null);
+    setDraftStaple(currentStaple);
     setEditing(true);
   };
 
@@ -284,10 +285,7 @@ function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur
     setRpu(String(validRpu));
     if (validRpu !== Number(originalRpuRef.current)) await onChangeRecipesPerUnit(ingredient.id, validRpu);
 
-    const parsedRecurring = parseInt(recurringWeeks, 10);
-    const validRecurring = Number.isFinite(parsedRecurring) && parsedRecurring >= 0 ? parsedRecurring : Number(originalRecurringRef.current);
-    setRecurringWeeks(String(validRecurring));
-    if (validRecurring !== Number(originalRecurringRef.current)) await onChangeRecurringWeeks(ingredient.id, validRecurring);
+    if (draftStaple !== currentStaple) await onChangeStaple(ingredient.id, draftStaple);
 
     for (const storeId of STORE_ORDER) {
       const draftStatus = draftAvailability[storeId];
@@ -352,7 +350,7 @@ function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur
         </div>
       </div>
 
-      {/* Winkels or Schap/Per aankoop/Weken — right half, same flex shares as PROPS_TAB_COLUMNS so each field sits directly under its own caption. */}
+      {/* Winkels or Schap/Per aankoop/Vast — right half, same flex shares as PROPS_TAB_COLUMNS so each field sits directly under its own caption. */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 50%", minWidth: 0 }}>
         {tab === "beschikbaarheid" ? (
           STORE_ORDER.map((storeId) => (
@@ -394,17 +392,17 @@ function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur
                 style={fieldStyle}
               />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <input
-                type="number"
-                min={0}
-                value={recurringWeeks}
+            <div style={{ flex: 2, minWidth: 0 }}>
+              <select
+                value={(editing ? draftStaple : currentStaple) ?? ""}
                 disabled={!editing}
-                onChange={(e) => setRecurringWeeks(e.target.value)}
-                title="Terugkerend elke ... weken — 0 betekent niet automatisch toegevoegd, ongeacht recepten (boter, koffie, wc papier...)"
-                aria-label={`${ingredient.name}: terugkerend elke ... weken`}
+                onChange={(e) => setDraftStaple(e.target.value || null)}
+                title={STAPLE_HELP}
+                aria-label={`${ingredient.name}: vast op de lijst`}
                 style={fieldStyle}
-              />
+              >
+                {STAPLE_OPTIONS}
+              </select>
             </div>
           </>
         )}
@@ -412,6 +410,16 @@ function IngredientRow({ ingredient, usageCount, availability, tab, onRenameBlur
     </div>
   );
 }
+
+// Shared by a row's own Vast select and the one in NewIngredientModal.
+const STAPLE_HELP = "Staat elke week op de lijst, los van recepten. Een suggestie begint doorgestreept.";
+const STAPLE_OPTIONS = (
+  <>
+    <option value="">—</option>
+    <option value="usual">Gebruikelijk</option>
+    <option value="suggestion">Suggestie</option>
+  </>
+);
 
 // Winkels cycle for a not-yet-created ingredient: unset (the default —
 // nothing is known yet) -> bio -> non_bio_only -> not_available -> back to
@@ -488,14 +496,16 @@ function NewIngredientModal({ draft, onChange, onCancel, onSubmit, error }) {
             />
           </div>
           <div style={{ flex: 1 }}>
-            <label style={labelStyle}>Weken (terugkerend)</label>
-            <input
-              type="number" min={0} value={draft.recurringWeeks}
-              onChange={(e) => update({ recurringWeeks: e.target.value })}
-              aria-label="Terugkerend elke ... weken"
-              title="0 = niet terugkerend (boter, koffie, wc papier...)"
+            <label style={labelStyle}>Vast op de lijst</label>
+            <select
+              value={draft.staple ?? ""}
+              onChange={(e) => update({ staple: e.target.value || null })}
+              aria-label="Vast op de lijst"
+              title={STAPLE_HELP}
               style={{ ...inputStyle, marginTop: 0 }}
-            />
+            >
+              {STAPLE_OPTIONS}
+            </select>
           </div>
         </div>
 
@@ -524,7 +534,7 @@ export default function IngredientManager({ onClose }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [addError, setAddError] = useState("");
   // Draft for the "+"-triggered new-ingredient modal — null when closed.
-  // {name, availability, aisleCategory, recipesPerUnit, recurringWeeks}
+  // {name, availability, aisleCategory, recipesPerUnit, staple}
   const [newIngredientDraft, setNewIngredientDraft] = useState(null);
   const [newIngredientError, setNewIngredientError] = useState("");
   const [pendingMerge, setPendingMerge] = useState(null); // { fromId, fromName, toId, toName, revert }
@@ -565,11 +575,7 @@ export default function IngredientManager({ onClose }) {
         if (filters.regularity === "staple" && !staple) return false;
         if (filters.regularity === "regular" && staple) return false;
       }
-      if (filters.recurring !== "any") {
-        const recurring = (i.recurring_interval_weeks ?? 0) > 0;
-        if (filters.recurring === "yes" && !recurring) return false;
-        if (filters.recurring === "no" && recurring) return false;
-      }
+      if (filters.staple !== "any" && (stapleKind(i.recurring_interval_weeks) ?? "none") !== filters.staple) return false;
       if (filters.usage !== "any") {
         const used = (usageCounts[i.id] || 0) > 0;
         if (filters.usage === "used" && !used) return false;
@@ -584,7 +590,7 @@ export default function IngredientManager({ onClose }) {
     for (const storeId of STORE_ORDER) if (filters.stores[storeId] !== "any") n++;
     if (filters.aisle !== "any") n++;
     if (filters.regularity !== "any") n++;
-    if (filters.recurring !== "any") n++;
+    if (filters.staple !== "any") n++;
     if (filters.usage !== "any") n++;
     return n;
   }, [filters]);
@@ -593,14 +599,14 @@ export default function IngredientManager({ onClose }) {
   // find and to create, so a search that comes up empty needs just one more
   // tap to add that same name. Opens the new-ingredient modal pre-filled
   // with the searched name rather than creating it right away, so Winkels/
-  // Schap/Per aankoop/Weken can all be set before anything hits the database.
+  // Schap/Per aankoop/Vast can all be set before anything hits the database.
   const openNewIngredient = () => {
     const trimmed = query.trim();
     if (!trimmed) return;
     if (ingredients.some((i) => i.name === trimmed)) { setAddError("Dit ingrediënt bestaat al."); return; }
     setAddError("");
     setNewIngredientError("");
-    setNewIngredientDraft({ name: trimmed, availability: {}, aisleCategory: null, recipesPerUnit: "1", recurringWeeks: "0" });
+    setNewIngredientDraft({ name: trimmed, availability: {}, aisleCategory: null, recipesPerUnit: "1", staple: null });
   };
 
   const cancelNewIngredient = () => {
@@ -609,14 +615,14 @@ export default function IngredientManager({ onClose }) {
   };
 
   // The modal's own "Toevoegen" — only now does the ingredient (and whatever
-  // Winkels/Schap/Per aankoop/Weken were set on it) actually get written.
+  // Winkels/Schap/Per aankoop/Vast were set on it) actually get written.
   const submitNewIngredient = async () => {
     const trimmed = newIngredientDraft.name.trim();
     if (!trimmed) return;
     if (ingredients.some((i) => i.name === trimmed)) { setNewIngredientError("Dit ingrediënt bestaat al."); return; }
     setNewIngredientError("");
     const rpu = parseInt(newIngredientDraft.recipesPerUnit, 10);
-    const recurringWeeks = parseInt(newIngredientDraft.recurringWeeks, 10);
+    const stapleInterval = STAPLE_KIND_INTERVAL[newIngredientDraft.staple] ?? null;
     const availabilityEntries = Object.entries(newIngredientDraft.availability).filter(([, status]) => status);
     try {
       const created = await createIngredient(trimmed);
@@ -625,13 +631,13 @@ export default function IngredientManager({ onClose }) {
       }
       if (newIngredientDraft.aisleCategory) await setIngredientAisleCategory(created.id, newIngredientDraft.aisleCategory);
       if (Number.isFinite(rpu) && rpu !== 1) await setIngredientRecipesPerUnit(created.id, rpu);
-      if (Number.isFinite(recurringWeeks) && recurringWeeks > 0) await upsertRecurringItem(created.id, recurringWeeks);
+      if (stapleInterval) await upsertRecurringItem(created.id, stapleInterval);
 
       setIngredients((prev) => [...prev, {
         ...created,
         recipes_per_unit: Number.isFinite(rpu) ? rpu : 1,
         aisle_category: newIngredientDraft.aisleCategory,
-        recurring_interval_weeks: Number.isFinite(recurringWeeks) && recurringWeeks > 0 ? recurringWeeks : null,
+        recurring_interval_weeks: stapleInterval,
       }]);
       if (availabilityEntries.length > 0) {
         setAvailability((prev) => ({ ...prev, [created.id]: Object.fromEntries(availabilityEntries) }));
@@ -718,10 +724,11 @@ export default function IngredientManager({ onClose }) {
     } catch { setSaveErr(true); }
   };
 
-  const handleChangeRecurringWeeks = async (ingredientId, weeks) => {
-    setIngredients((prev) => prev.map((i) => (i.id === ingredientId ? { ...i, recurring_interval_weeks: weeks || null } : i)));
+  const handleChangeStaple = async (ingredientId, kind) => {
+    const interval = STAPLE_KIND_INTERVAL[kind] ?? null;
+    setIngredients((prev) => prev.map((i) => (i.id === ingredientId ? { ...i, recurring_interval_weeks: interval } : i)));
     try {
-      if (weeks > 0) await upsertRecurringItem(ingredientId, weeks);
+      if (interval) await upsertRecurringItem(ingredientId, interval);
       else await removeRecurringItem(ingredientId);
     } catch { setSaveErr(true); }
   };
@@ -739,8 +746,8 @@ export default function IngredientManager({ onClose }) {
         Tik op het potlood om een rij te ontgrendelen voor bewerken — een naam die al bestaat wordt dan samengevoegd
         met recepten en winkelgegevens. Tik op een winkel-badge om te wisselen tussen bio, niet-bio en niet
         verkrijgbaar. Tik op het vinkje of druk op Enter om de rij weer te vergrendelen. Bij Aanvullende info bepaalt
-        Per aankoop of iets (zoals zout of olijfolie) standaard is doorgestreept boven de {REGULAR_THRESHOLD}; Weken
-        is het terugkerende interval (zoals boter), 0 = niet terugkerend.
+        Per aankoop of iets (zoals zout of olijfolie) standaard is doorgestreept boven de {REGULAR_THRESHOLD}; Vast
+        zet iets elke week op de lijst: Gebruikelijk (zoals boter), of Suggestie, die doorgestreept begint.
       </p>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
@@ -827,7 +834,7 @@ export default function IngredientManager({ onClose }) {
               onDelete={setConfirmDelete}
               onToggleAvailability={handleToggleAvailability}
               onChangeRecipesPerUnit={handleChangeRecipesPerUnit}
-              onChangeRecurringWeeks={handleChangeRecurringWeeks}
+              onChangeStaple={handleChangeStaple}
               onChangeAisleCategory={handleChangeAisleCategory}
             />
           ))}

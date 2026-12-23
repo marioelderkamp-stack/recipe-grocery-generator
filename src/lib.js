@@ -197,18 +197,40 @@ export function aggregateQuantities(qtys) {
   return String(roundForShopping(total, unit)) + unit;
 }
 
-export function weeksBetween(weekStartA, weekStartB) {
-  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-  return Math.round((new Date(weekStartA) - new Date(weekStartB)) / msPerWeek);
+// The two kinds of household staple (boter, koffie, wc papier...) that are on
+// the list every week regardless of the planned recipes. There's no timing
+// involved: "usual" (Gebruikelijk) starts as needed, "suggestion" (Suggesties)
+// is the exact same thing but starts crossed off. Stored in
+// recurring_items.interval_weeks, a leftover from when suggestions ran on a
+// weeks countdown: 1 is "usual", anything higher is a "suggestion".
+export function stapleKind(intervalWeeks) {
+  if (!intervalWeeks || intervalWeeks < 1) return null;
+  return intervalWeeks === 1 ? "usual" : "suggestion";
 }
+export const STAPLE_KIND_INTERVAL = { usual: 1, suggestion: 2 };
 
-// Household staples (boter, koffie, wc papier...) bought on a fixed cadence
-// regardless of whether any recipe calls for them this week. Never bought
-// yet ("lastBoughtWeek" null) counts as due immediately; otherwise due once
-// enough weeks have passed since it was last checked off.
-export function isRecurringDue(intervalWeeks, lastBoughtWeek, viewedWeekStart) {
-  if (!lastBoughtWeek) return true;
-  return weeksBetween(viewedWeekStart, lastBoughtWeek) >= intervalWeeks;
+// Splits a week's list into the Lijst tab's three columns, each item in
+// exactly one of them. A planned recipe's ingredient normally sits under
+// Ingrediënten even if it's also a staple — except a "usual" item that would
+// start crossed off there for being a regular (see isRegular; e.g. boter):
+// that one goes under Gebruikelijk, amount included, because it's bought
+// every week anyway. Items in extraItems (Zelf toegevoegd) already have their
+// own spot, so they don't get a staple entry on top.
+export function splitGroceryColumns({ groceryList, recurringItems, extraItems, recipesPerUnit }) {
+  const recipeQtys = new Map(groceryList);
+  const usual = [];
+  const suggestions = [];
+  const moved = new Set();
+  Object.entries(recurringItems).forEach(([name, { intervalWeeks }]) => {
+    const kind = stapleKind(intervalWeeks);
+    if (!kind || extraItems[name]) return;
+    if (recipeQtys.has(name)) {
+      if (kind !== "usual" || !isRegular(recipesPerUnit[name])) return;
+      moved.add(name);
+    }
+    (kind === "usual" ? usual : suggestions).push([name, recipeQtys.get(name) ?? []]);
+  });
+  return { ingredients: groceryList.filter(([name]) => !moved.has(name)), usual, suggestions };
 }
 
 // Picks a random recipe, preferring ones not in avoidIds (recently cooked, or
