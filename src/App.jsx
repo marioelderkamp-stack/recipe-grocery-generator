@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw, Plus, Minus, X, Menu, Loader2, ChefHat, Book, BookOpen, Carrot, Beef, Fish, ShoppingCart, MessageSquareText, Lock, Unlock, Pencil, Search, ArrowDown, Trash2 } from "lucide-react";
 import { supabase } from "./supabaseClient";
-import { dstr, fmtDate, startOfWeek, addDays, defaultPersonsForSpan, EVENING_PERSONS, prepConstraintForDay, matchesPrepConstraint, tagColor, STORE_DISPLAY_ORDER, assignStore, isRegular, isRecurringDue, compareByAisle, pickRandomRecipe, RECIPE_NAME_MAX_LENGTH, toPerPerson, toReferenceSix, scaleQuantity, scaleQuantityForShopping } from "./lib.js";
+import { dstr, fmtDate, startOfWeek, addDays, defaultPersonsForSpan, EVENING_PERSONS, prepConstraintForDay, matchesPrepConstraint, tagColor, STORE_DISPLAY_ORDER, assignStore, isRegular, splitGroceryColumns, compareByAisle, pickRandomRecipe, RECIPE_NAME_MAX_LENGTH, toPerPerson, toReferenceSix, scaleQuantity, scaleQuantityForShopping } from "./lib.js";
 import { DEFAULT_RECIPES, DAY_NAMES } from "./data.js";
 import { fetchRecipesFromDb, resolveIngredientIds, suspendRecipe as suspendRecipeApi, fetchRecurringItems, addGroceryOverride, removeGroceryOverride, setIngredientAisleCategory, setIngredientAvailability, updateDayPersons, updateDaySide, updateDaySidePersons, updateDayTwoDay, updateDayVegOverride, fetchVegGroups, importRecipeFromAi } from "./api.js";
 import { navBtnStyle, generateBtnStyle, inputStyle } from "./styles.js";
@@ -106,7 +106,7 @@ export default function MealPlanner() {
   const [ingredientNames, setIngredientNames] = useState([]);
   const [recipesPerUnit, setRecipesPerUnit] = useState({}); // name -> number
   const [aisleCategory, setAisleCategory] = useState({}); // name -> category | null
-  const [recurringItems, setRecurringItems] = useState({}); // name -> {id, intervalWeeks, lastBoughtWeek}
+  const [recurringItems, setRecurringItems] = useState({}); // name -> {id, intervalWeeks}
   const [reviewOpen, setReviewOpen] = useState(false);
   const [planTab, setPlanTab] = useState("gerechten"); // "gerechten" | "lijst" | "winkel" | "koken"
   const [addItemQuery, setAddItemQuery] = useState("");
@@ -203,7 +203,7 @@ export default function MealPlanner() {
           recurringRows.forEach((row) => {
             if (!row.ingredients) return;
             recurringMap[row.ingredients.name] = {
-              id: row.ingredient_id, intervalWeeks: row.interval_weeks, lastBoughtWeek: row.last_bought_week,
+              id: row.ingredient_id, intervalWeeks: row.interval_weeks,
             };
           });
           setRecurringItems(recurringMap);
@@ -233,7 +233,9 @@ export default function MealPlanner() {
           .eq("week_start", dstr(weekStart));
         if (error) throw error;
         const map = {};
-        data.forEach((row) => { if (row.checked && row.ingredients) map[row.ingredients.name] = true; });
+        // Keep an explicit "false" too: it's what stops an item that starts
+        // crossed off by default (see effectiveChecked) from snapping back.
+        data.forEach((row) => { if (row.ingredients) map[row.ingredients.name] = !!row.checked; });
         setChecked(map);
       } catch { setChecked({}); }
     })();
@@ -779,52 +781,23 @@ export default function MealPlanner() {
     return Object.entries(map).sort(compareByAisle(aisleCategory));
   }, [contributingDays, sideContributingDays, recipes, aisleCategory, dayPersons, twoDayDays, vegOverride, ingredientNameById]);
 
-  // Household staples (boter, koffie, wc papier...) bought on a fixed weekly
-  // cadence regardless of whether any recipe calls for them this week — see
-  // lib.js's isRecurringDue. A due item that's also a recipe ingredient this
-  // week isn't duplicated; the recipe entry already covers it. Once checked
-  // off this week it stays in the list (checked, like any other item) even
-  // though checking it just made it "not due" — otherwise it would vanish
-  // instead of showing the checkmark the user just tapped.
-  //
-  // Split into two tiers for the Lijst tab's "Gebruikelijk"/"Suggesties"
-  // columns: a weekly item (brood, boter, koffie...) is near-certain to be
-  // needed, so it starts unchecked like a normal ingredient; a longer-interval
-  // item is a genuine guess about timing, so it starts checked/crossed-off by
-  // default (see effectiveChecked below) — cheap to un-cross if it's wrong,
-  // and doesn't clutter the list with items that turn out not to be needed.
-  const dueRecurringEntries = useMemo(() => {
-    const recipeNames = new Set(groceryList.map(([name]) => name));
-    const weekStartStr = dstr(weekStart);
-    const entries = [];
-    Object.entries(recurringItems).forEach(([name, item]) => {
-      // An item already sitting in Zelf toegevoegd this week doesn't also
-      // need a Gebruikelijk/Suggesties entry — the manual add covers it.
-      if (recipeNames.has(name) || extraItems[name]) return;
-      if (checked[name] || isRecurringDue(item.intervalWeeks, item.lastBoughtWeek, weekStartStr)) {
-        entries.push([name, item.intervalWeeks === 1 ? "sure" : "suggestion"]);
-      }
-    });
-    return entries;
-  }, [groceryList, recurringItems, weekStart, checked, extraItems]);
-
-  const sureThingsList = useMemo(() =>
-    dueRecurringEntries.filter(([, tier]) => tier === "sure").map(([name]) => [name, []]).sort(compareByAisle(aisleCategory)),
-  [dueRecurringEntries, aisleCategory]);
-
-  const suggestionsList = useMemo(() =>
-    dueRecurringEntries.filter(([, tier]) => tier === "suggestion").map(([name]) => [name, []]).sort(compareByAisle(aisleCategory)),
-  [dueRecurringEntries, aisleCategory]);
+  // The Lijst tab's three columns — see lib.js's splitGroceryColumns for what
+  // goes where.
+  const { ingredients: ingredientsList, usual: sureThingsList, suggestions: suggestionsList } = useMemo(() => {
+    const columns = splitGroceryColumns({ groceryList, recurringItems, extraItems, recipesPerUnit });
+    columns.usual.sort(compareByAisle(aisleCategory));
+    columns.suggestions.sort(compareByAisle(aisleCategory));
+    return columns;
+  }, [groceryList, recurringItems, extraItems, recipesPerUnit, aisleCategory]);
 
   const fullGroceryList = useMemo(() => {
-    const map = new Map(groceryList);
-    dueRecurringEntries.forEach(([name]) => map.set(name, []));
+    const map = new Map([...ingredientsList, ...sureThingsList, ...suggestionsList]);
     // Zelf toegevoegd items feed Winkel the same as anything else — they
     // just don't render inside the Ingrediënten column (see the "Zelf
     // toegevoegd" section in the Lijst tab below).
     Object.keys(extraItems).forEach((name) => { if (!map.has(name)) map.set(name, []); });
     return [...map.entries()].sort(compareByAisle(aisleCategory));
-  }, [groceryList, dueRecurringEntries, extraItems, aisleCategory]);
+  }, [ingredientsList, sureThingsList, suggestionsList, extraItems, aisleCategory]);
 
   // One shared crossed-out state for both tabs — Lijst's house icon and
   // Winkel's checkbox are just two views onto the same persisted `checked`
@@ -835,23 +808,21 @@ export default function MealPlanner() {
   // Defaults layer on top for anything with no explicit choice yet this
   // week: a "regular" (recipes_per_unit > isRegular's threshold — salt, soy
   // sauce, olive oil: something one purchase covers many recipes' worth of)
-  // starts crossed out, on the assumption it's already in stock. A
-  // "suggestie" (a longer-interval recurring item — pindakaas, wc papier...)
-  // starts crossed out too, same reasoning: it's a guess about timing
-  // rather than a certainty, so the cheap default is "assume not needed,
-  // one tap to correct" rather than cluttering Winkel. Once tapped (either
+  // starts crossed out, on the assumption it's already in stock. Everything
+  // under Suggesties (pindakaas, wc papier...) starts crossed out too — that
+  // default is the only thing setting it apart from Gebruikelijk. Once tapped (either
   // tab, either direction), that's an explicit, persisted choice for this
   // week and the default no longer applies to it.
   const effectiveChecked = useMemo(() => {
     const result = { ...checked };
-    groceryList.forEach(([name]) => {
+    ingredientsList.forEach(([name]) => {
       if (checked[name] === undefined && isRegular(recipesPerUnit[name])) result[name] = true;
     });
     suggestionsList.forEach(([name]) => {
       if (checked[name] === undefined) result[name] = true;
     });
     return result;
-  }, [checked, groceryList, recipesPerUnit, suggestionsList]);
+  }, [checked, ingredientsList, recipesPerUnit, suggestionsList]);
 
   // An already-known ingredient (typed exactly, or picked from the
   // suggestions dropdown) has nothing new to confirm — it goes straight into
@@ -994,10 +965,7 @@ export default function MealPlanner() {
   // choice or default, whichever's currently showing), so tapping a
   // still-on-its-default item (e.g. a regular ingredient nobody's touched
   // yet this week) correctly turns it un-crossed rather than re-writing the
-  // same default back. Which recurring items' countdown actually gets reset
-  // from this happens once a week, in a scheduled backend job reading
-  // grocery_checked — not from this tap — so a mis-tap-and-undo doesn't
-  // skew an item's interval.
+  // same default back.
   const toggleCheck = (name) => {
     const wasChecked = !!effectiveChecked[name];
     const next = { ...checked, [name]: !wasChecked };
@@ -2239,7 +2207,7 @@ export default function MealPlanner() {
                 />
               </div>
 
-              {groceryList.length === 0 && sureThingsList.length === 0 && suggestionsList.length === 0 ? (
+              {ingredientsList.length === 0 && sureThingsList.length === 0 && suggestionsList.length === 0 ? (
                 <p style={{ fontSize: 13, color: "#6E6A59", margin: 0 }}>
                   Plan bij Gerechten kookdagen om deze lijst te vullen.
                 </p>
@@ -2249,7 +2217,7 @@ export default function MealPlanner() {
                     Tik het huisje aan voor spullen die je al in huis hebt — de rest verschijnt in Winkel.
                   </p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                    <ListColumn title="Ingrediënten" items={groceryList} checked={effectiveChecked} onToggle={toggleCheck} />
+                    <ListColumn title="Ingrediënten" items={ingredientsList} checked={effectiveChecked} onToggle={toggleCheck} />
                     <ListColumn title="Gebruikelijk" items={sureThingsList} checked={effectiveChecked} onToggle={toggleCheck} />
                     <ListColumn title="Suggesties" items={suggestionsList} checked={effectiveChecked} onToggle={toggleCheck} />
                   </div>
