@@ -23,22 +23,40 @@ export async function importRecipeFromAi({ url, text }) {
 export async function fetchRecipesFromDb() {
   const { data, error } = await supabase
     .from("recipes")
-    .select("id,name,tag,instructions,prep_minutes,suspended,course,side_recommended,created_at,recipe_ingredients(quantity,sort_order,ingredients(name))")
+    .select("id,name,tag,instructions,prep_minutes,suspended,course,side_recommended,created_at,recipe_ingredients(quantity,sort_order,flexible,ingredients(id,name,veg_group))")
     .order("created_at", { ascending: true });
   if (error) throw error;
-  return data.map((r) => ({
-    id: r.id,
-    name: r.name,
-    tag: r.tag,
-    instructions: r.instructions,
-    prepMinutes: r.prep_minutes,
-    suspended: r.suspended,
-    course: r.course,
-    sideRecommended: r.side_recommended,
-    ingredients: [...r.recipe_ingredients]
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((ri) => [ri.ingredients.name, ri.quantity]),
-  }));
+  return data.map((r) => {
+    const sorted = [...r.recipe_ingredients].sort((a, b) => a.sort_order - b.sort_order);
+    const flexRow = sorted.find((ri) => ri.flexible);
+    return {
+      id: r.id,
+      name: r.name,
+      tag: r.tag,
+      instructions: r.instructions,
+      prepMinutes: r.prep_minutes,
+      suspended: r.suspended,
+      course: r.course,
+      sideRecommended: r.side_recommended,
+      ingredients: sorted.map((ri) => [ri.ingredients.name, ri.quantity]),
+      // The one ingredient this recipe allows swapping for another in the
+      // same veg_group (e.g. broccoli <-> bloemkool) — null for a recipe
+      // with no flexible row. See updateDayVegOverride for where a chosen
+      // swap actually gets stored.
+      flexVeg: flexRow ? { ingredientId: flexRow.ingredients.id, name: flexRow.ingredients.name, vegGroup: flexRow.ingredients.veg_group } : null,
+    };
+  });
+}
+
+// Every ingredient that belongs to a veg_group, i.e. every option a flexible
+// recipe row could be swapped to — grouped by that veg_group so the planner
+// can offer "the other members of this recipe's group" as alternatives.
+export async function fetchVegGroups() {
+  const { data, error } = await supabase.from("ingredients").select("id,name,veg_group").not("veg_group", "is", null);
+  if (error) throw error;
+  const groups = {};
+  data.forEach((i) => { (groups[i.veg_group] ||= []).push({ id: i.id, name: i.name }); });
+  return groups;
 }
 
 // Finds or creates ingredient rows for the given names, returning a name -> id map.
@@ -249,5 +267,16 @@ export async function updateDaySidePersons(day, persons) {
 // updateDayPersons.
 export async function updateDayTwoDay(day, value) {
   const { error } = await supabase.from("plan_days").update({ two_day: value }).eq("day", day);
+  if (error) throw error;
+}
+
+// Swaps this day's own recipe's flexible vegetable (e.g. broccoli ->
+// bloemkool) for the shopping list and the ingredient line shown here —
+// the recipe itself, and every other day/week that uses it, stays
+// untouched. Pass null to go back to the recipe's own default. Same
+// "already has its own plan_days row" reasoning as updateDayPersons, so
+// this is always an update.
+export async function updateDayVegOverride(day, ingredientId) {
+  const { error } = await supabase.from("plan_days").update({ veg_override_ingredient_id: ingredientId }).eq("day", day);
   if (error) throw error;
 }
