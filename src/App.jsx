@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, RefreshCw, Plus, Minus, X, Menu, Loader2, Ch
 import { supabase } from "./supabaseClient";
 import { dstr, fmtDate, startOfWeek, addDays, defaultPersonsForSpan, EVENING_PERSONS, prepConstraintForDay, matchesPrepConstraint, tagColor, STORE_DISPLAY_ORDER, assignStore, isRegular, isRecurringDue, compareByAisle, pickRandomRecipe, RECIPE_NAME_MAX_LENGTH, toPerPerson, toReferenceSix, scaleQuantity, scaleQuantityForShopping } from "./lib.js";
 import { DEFAULT_RECIPES, DAY_NAMES } from "./data.js";
-import { fetchRecipesFromDb, resolveIngredientIds, suspendRecipe as suspendRecipeApi, fetchRecurringItems, addGroceryOverride, removeGroceryOverride, setIngredientAisleCategory, setIngredientAvailability, updateDayPersons, updateDaySide, updateDaySidePersons, updateDayTwoDay, importRecipeFromAi } from "./api.js";
+import { fetchRecipesFromDb, resolveIngredientIds, suspendRecipe as suspendRecipeApi, fetchRecurringItems, addGroceryOverride, removeGroceryOverride, setIngredientAisleCategory, setIngredientAvailability, updateDayPersons, updateDaySide, updateDaySidePersons, updateDayTwoDay, updateDayVegOverride, fetchVegGroups, importRecipeFromAi } from "./api.js";
 import { navBtnStyle, generateBtnStyle, inputStyle } from "./styles.js";
 
 // Icon shown next to a recipe's name in the day-grid, replacing what used to
@@ -133,6 +133,16 @@ export default function MealPlanner() {
   // drives inheritance) — the only remaining way one day's plan carries
   // into another's, now that every day defaults to independent.
   const [twoDayDays, setTwoDayDays] = useState({});
+  // A day's own override of its recipe's flexible vegetable (e.g. broccoli
+  // swapped for bloemkool that week) — keyed by the same anchor day that
+  // owns the recipe pick, like dayPersons/twoDayDays above. Undefined means
+  // "use the recipe's own default", same convention as the others.
+  const [vegOverride, setVegOverride] = useState({});
+  // Every ingredient that belongs to a veg_group, grouped by that group —
+  // the full set of options offered when swapping a recipe's flexible
+  // vegetable. See fetchVegGroups.
+  const [vegGroups, setVegGroups] = useState({});
+  const [ingredientNameById, setIngredientNameById] = useState({});
 
   const weekKey = "week:" + dstr(weekStart);
   const ingredientIdsRef = useRef(new Map());
@@ -141,11 +151,12 @@ export default function MealPlanner() {
   useEffect(() => {
     (async () => {
       try {
-        const [recipesData, planRows, idRows, availabilityRows] = await Promise.all([
+        const [recipesData, planRows, idRows, availabilityRows, vegGroupsData] = await Promise.all([
           fetchRecipesFromDb(),
-          supabase.from("plan_days").select("day,recipe_id,persons,side_recipe_id,side_persons,two_day"),
+          supabase.from("plan_days").select("day,recipe_id,persons,side_recipe_id,side_persons,two_day,veg_override_ingredient_id"),
           supabase.from("ingredients").select("id,name,recipes_per_unit,aisle_category"),
           supabase.from("ingredient_availability").select("supermarket_id,status,ingredients(name)"),
+          fetchVegGroups(),
         ]);
         if (planRows.error) throw planRows.error;
         if (idRows.error) throw idRows.error;
@@ -155,22 +166,27 @@ export default function MealPlanner() {
         const sideMap = {};
         const sidePersonsMap = {};
         const twoDayMap = {};
+        const vegOverrideMap = {};
         planRows.data.forEach((row) => {
           if (row.recipe_id) historyMap[row.day] = row.recipe_id;
           if (row.persons) personsMap[row.day] = row.persons;
           if (row.side_recipe_id) sideMap[row.day] = row.side_recipe_id;
           if (row.side_persons) sidePersonsMap[row.day] = row.side_persons;
           if (row.two_day) twoDayMap[row.day] = true;
+          if (row.veg_override_ingredient_id) vegOverrideMap[row.day] = row.veg_override_ingredient_id;
         });
         setHistory(historyMap);
         setDayPersons(personsMap);
         setSideHistory(sideMap);
         setSidePersons(sidePersonsMap);
         setTwoDayDays(twoDayMap);
+        setVegOverride(vegOverrideMap);
+        setVegGroups(vegGroupsData);
         ingredientIdsRef.current = new Map(idRows.data.map((i) => [i.name, i.id]));
         setIngredientNames(idRows.data.map((i) => i.name));
         setRecipesPerUnit(Object.fromEntries(idRows.data.map((i) => [i.name, i.recipes_per_unit])));
         setAisleCategory(Object.fromEntries(idRows.data.map((i) => [i.name, i.aisle_category])));
+        setIngredientNameById(Object.fromEntries(idRows.data.map((i) => [i.id, i.name])));
         if (!availabilityRows.error) {
           const availMap = {};
           availabilityRows.data.forEach((row) => {
@@ -199,6 +215,8 @@ export default function MealPlanner() {
         setSideHistory({});
         setSidePersons({});
         setTwoDayDays({});
+        setVegOverride({});
+        setVegGroups({});
         setIngredientNames([...new Set(DEFAULT_RECIPES.flatMap((r) => r.ingredients.map(([n]) => n)))]);
         setSaveErr(true);
       }
@@ -663,6 +681,21 @@ export default function MealPlanner() {
     } catch { setSaveErr(true); }
   };
 
+  // Swaps the anchor day's recipe's flexible vegetable for another member of
+  // the same veg_group (or clears it, passing null, to go back to the
+  // recipe's own default) — only this one planned day, not the recipe
+  // itself. Always keyed by the anchor day, same reasoning as persons above.
+  const setVegOverrideValue = async (anchorKey, ingredientId) => {
+    setVegOverride((prev) => {
+      const next = { ...prev };
+      if (ingredientId) next[anchorKey] = ingredientId; else delete next[anchorKey];
+      return next;
+    });
+    try {
+      await updateDayVegOverride(anchorKey, ingredientId);
+    } catch { setSaveErr(true); }
+  };
+
   // A side's own "aantal personen", independent of its day's main — see
   // updateDaySidePersons for why this upserts rather than only updating.
   const setSidePersonsValue = async (dayKey, persons) => {
@@ -720,9 +753,15 @@ export default function MealPlanner() {
       const recipe = recipes.find((r) => r.id === recipeId);
       if (!recipe) return;
       const persons = dayPersons[dayKey] ?? defaultPersonsForSpan(twoDayDays[dayKey]);
+      // A swapped flexible vegetable (see setVegOverrideValue) only changes
+      // which ingredient name this one day's contribution counts against —
+      // the recipe's own ingredients list is never mutated, so every other
+      // day/week using the same recipe is unaffected.
+      const overrideName = recipe.flexVeg && ingredientNameById[vegOverride[dayKey]];
       recipe.ingredients.forEach(([name, perPersonQty]) => {
-        if (!map[name]) map[name] = [];
-        map[name].push(scaleQuantity(perPersonQty, persons));
+        const effectiveName = overrideName && name === recipe.flexVeg.name ? overrideName : name;
+        if (!map[effectiveName]) map[effectiveName] = [];
+        map[effectiveName].push(scaleQuantity(perPersonQty, persons));
       });
     });
     // A side has its own "aantal personen" (default EVENING_PERSONS),
@@ -738,7 +777,7 @@ export default function MealPlanner() {
       });
     });
     return Object.entries(map).sort(compareByAisle(aisleCategory));
-  }, [contributingDays, sideContributingDays, recipes, aisleCategory, dayPersons, twoDayDays]);
+  }, [contributingDays, sideContributingDays, recipes, aisleCategory, dayPersons, twoDayDays, vegOverride, ingredientNameById]);
 
   // Household staples (boter, koffie, wc papier...) bought on a fixed weekly
   // cadence regardless of whether any recipe calls for them this week — see
@@ -1598,6 +1637,10 @@ export default function MealPlanner() {
                 // no anchor to fall back to here.
                 const sidePersonsValue = sidePersons[dayKey] ?? EVENING_PERSONS;
                 const TagIcon = recipe && (TAG_ICONS[recipe.tag] || Carrot);
+                // This day's chosen stand-in for its recipe's flexible
+                // vegetable, if any — see setVegOverrideValue.
+                const overrideVegId = vegOverride[anchorKey];
+                const overrideVegName = recipe?.flexVeg && ingredientNameById[overrideVegId];
                 const isToday = dstr(d) === dstr(new Date());
                 const expanded = expandedDay === dayKey;
                 // Picked up (see handleRecipePressStart) dims this row in
@@ -2035,8 +2078,36 @@ export default function MealPlanner() {
                             <Plus size={12} />
                           </button>
                         </div>
+                        {recipe.flexVeg && vegGroups[recipe.flexVeg.vegGroup] && (
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+                            <span style={{ fontSize: 11.5, color: "#6E6A59" }}>Groente</span>
+                            {vegGroups[recipe.flexVeg.vegGroup].map((opt) => {
+                              const isDefault = opt.id === recipe.flexVeg.ingredientId;
+                              const active = (overrideVegId ?? recipe.flexVeg.ingredientId) === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  onClick={() => setVegOverrideValue(anchorKey, isDefault ? null : opt.id)}
+                                  disabled={locked}
+                                  aria-pressed={active}
+                                  style={{
+                                    fontSize: 12, padding: "3px 9px", borderRadius: 999,
+                                    border: `1px solid ${active ? "#5C7A5E" : "#C9C2AE"}`,
+                                    background: active ? "#5C7A5E" : "#fff",
+                                    color: active ? "#fff" : "#4A4E42",
+                                    cursor: locked ? "not-allowed" : "pointer", opacity: locked ? 0.5 : 1,
+                                  }}
+                                >
+                                  {opt.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                         <div style={{ fontSize: 12.5, color: "#6E6A59", fontFamily: "'JetBrains Mono', monospace", marginBottom: recipe.instructions ? 8 : 0 }}>
-                          {recipe.ingredients.map(([n, q]) => `${n} ${scaleQuantityForShopping(q, persons)}`).join(" · ")}
+                          {recipe.ingredients
+                            .map(([n, q]) => [overrideVegName && recipe.flexVeg && n === recipe.flexVeg.name ? overrideVegName : n, q])
+                            .map(([n, q]) => `${n} ${scaleQuantityForShopping(q, persons)}`).join(" · ")}
                         </div>
                         {recipe.instructions && (
                           <div style={{ fontSize: 13.5, color: "#4A4E42", lineHeight: 1.55 }}>
