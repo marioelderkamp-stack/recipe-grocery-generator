@@ -13,8 +13,8 @@
 //   ANTHROPIC_API_KEY   from the Claude Console
 // Supabase provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY by itself.
 
-import Anthropic from "npm:@anthropic-ai/sdk@1";
-import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
+import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2.121.0";
 import { ImportError } from "./importError.ts";
 import { readPage } from "./page.ts";
 import { ANSWER_SCHEMA, instructionsFor, type Proposal, toRecipe } from "./proposal.ts";
