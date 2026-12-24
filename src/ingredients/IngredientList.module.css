@@ -1,0 +1,151 @@
+.help {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.help > summary {
+  padding: 6px 0;
+  color: var(--sage-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help li {
+  margin: 0 0 6px 16px;
+  list-style: disc;
+}
+
+/* Stays in view, because without the captions the columns could be anything. */
+.top {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  padding: 8px 0 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.search input {
+  min-height: 44px;
+  padding-right: 44px;
+}
+
+.add {
+  position: absolute;
+  top: 7px;
+  right: 61px;
+  width: 30px;
+  height: 30px;
+  background: var(--sage);
+  color: #fff;
+}
+
+.add:disabled {
+  background: transparent;
+  color: var(--muted);
+}
+
+.filter {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  padding: 0;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  padding: 3px 5px;
+  border-radius: 9px;
+  background: var(--rust);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+/* The header and every row have the same columns: usage, pencil and name in the one half, and what the
+   toggle shows in the other. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  color: var(--label);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.usage {
+  width: 60px;
+}
+
+.toggle {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--line-soft);
+}
+
+.toggle > button {
+  position: relative;
+  min-height: 30px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.toggle > button::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+
+@media (max-width: 374px) {
+  .header {
+    gap: 6px;
+  }
+
+  .toggle > button {
+    padding: 4px;
+  }
+}
+
+.toggle > button[aria-selected="true"] {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.captions {
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 6px;
+  width: 50%;
+  margin-left: 50%;
+  padding: 6px 4px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.nothing {
+  padding: 16px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}

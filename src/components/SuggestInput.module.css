@@ -1,0 +1,28 @@
+.wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  box-shadow: var(--shadow-menu);
+}
+
+.list > li {
+  padding: 11px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.list > li[aria-selected="true"],
+.list > li:hover {
+  background: var(--panel);
+}

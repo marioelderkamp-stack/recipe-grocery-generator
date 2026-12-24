@@ -1,0 +1,67 @@
+/* The dialog fills the screen and scrolls; the panel inside it is what looks like the dialog. */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 24px 16px;
+  overflow-y: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgb(35 40 35 / 55%);
+}
+
+.panel {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-dialog);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--purple);
+}
+
+.title {
+  flex: 1;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.close {
+  color: var(--muted);
+}
+
+.text {
+  margin-bottom: 18px;
+  color: var(--body);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.buttons > :first-child {
+  flex: 1;
+}

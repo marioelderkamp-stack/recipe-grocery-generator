@@ -1,0 +1,72 @@
+.count {
+  float: right;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.count[data-full] {
+  color: var(--rust);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.option > input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--sage);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.name {
+  flex: 2;
+}
+
+.quantity {
+  flex: 1;
+}
+
+.remove {
+  --reach-x: 36px;
+
+  margin-right: -4px;
+  color: var(--rust);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  color: var(--sage-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Grows along with the text in browsers that can; elsewhere it scrolls. */
+.instructions {
+  display: block;
+  min-height: 130px;
+  max-height: 65dvh;
+  line-height: 1.5;
+  resize: vertical;
+  field-sizing: content;
+}

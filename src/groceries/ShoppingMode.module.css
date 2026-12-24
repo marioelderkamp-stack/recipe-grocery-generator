@@ -1,0 +1,111 @@
+.mode {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  background: repeating-linear-gradient(45deg, var(--store) 0 7px, var(--panel) 7px 14px);
+  color: inherit;
+}
+
+/* The names are sized by the room there is, see .item. */
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(var(--store-tint), var(--store-tint)) var(--panel);
+  container-type: size;
+}
+
+.back {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--store);
+  border-radius: 50%;
+  background: var(--panel);
+  translate: 0 -50%;
+}
+
+.back::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-content: space-evenly;
+  height: 100%;
+  padding: 4px 0 4px 44px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The line between two columns; with one column it's 0 pixels wide. */
+  background: linear-gradient(var(--line-row) 0 0) calc(50% + 22px) 0 / calc(1px * (var(--columns) - 1)) 100% no-repeat;
+}
+
+/* As large as fits both ways: half the height of a row, and the widest word on one line. Below 11px it
+   stops shrinking and the list scrolls instead. */
+.item {
+  --column: calc((100cqw - 44px) / var(--columns) - 24px);
+  --size: clamp(11px, min(46cqh / var(--rows), var(--column) / var(--widest-word)), 120px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 2px 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.name {
+  font-size: var(--size);
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+
+.start {
+  white-space: nowrap;
+}
+
+.leaf {
+  display: inline-block;
+  width: clamp(9px, 0.6em, 22px);
+  height: clamp(9px, 0.6em, 22px);
+  margin-right: 0.25em;
+  color: var(--sage);
+  vertical-align: -0.02em;
+}
+
+.amount {
+  color: var(--label);
+  font-family: var(--mono);
+  font-size: clamp(9px, var(--size) * 0.5, 26px);
+  line-height: 1.15;
+}
+
+.item:has(:checked) {
+  opacity: 0.4;
+}
+
+.item:has(:checked) .name {
+  text-decoration: line-through;
+}
