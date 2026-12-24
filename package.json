@@ -10,8 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "backup": "node scripts/backup-db.mjs",
-    "restore": "node scripts/restore-db.mjs"
+    "backup": "node --env-file-if-exists=.env.local scripts/backup-db.mjs",
+    "restore": "node --env-file-if-exists=.env.local scripts/restore-db.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
