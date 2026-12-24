@@ -59,7 +59,7 @@ export default function RecipeList({ onEdit, onBack }) {
           </Chips>
         </div>
         {found.length > 0 ? (
-          <ul className={styles.recipes}>
+          <ul>
             {found.map((recipe) => (
               <RecipeRow
                 key={recipe.id}
