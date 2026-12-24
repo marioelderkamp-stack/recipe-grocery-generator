@@ -1,0 +1,22 @@
+/* Served by the app itself, so they're there without a connection too. Only the Latin characters, which
+   covers Dutch; anything else falls back to a system font. */
+
+@font-face {
+  font-family: "Abril Fatface";
+  src: url("@fontsource/abril-fatface/files/abril-fatface-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}

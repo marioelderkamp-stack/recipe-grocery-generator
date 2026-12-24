@@ -1,0 +1,119 @@
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.add {
+  flex: 1;
+}
+
+.filters {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tags {
+  margin-top: 10px;
+}
+
+.all {
+  --chip: var(--ink);
+  --chip-text: var(--ink);
+}
+
+.nothing {
+  padding: 16px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.recipe {
+  border-bottom: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.delete {
+  --reach-x: 36px;
+
+  padding: 6px;
+  color: var(--rust);
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.name > span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.name small {
+  display: block;
+  color: var(--purple-text);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.minutes {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.edit {
+  --reach-x: 34px;
+
+  padding: 6px;
+}
+
+.chevron {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  color: var(--muted);
+}
+
+.details {
+  padding: 0 4px 16px 68px;
+}
+
+.amounts {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.amounts > b {
+  font-family: Manrope, system-ui, sans-serif;
+  font-size: 12px;
+}
+
+.instructions {
+  margin-top: 8px;
+  color: var(--body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-line;
+}

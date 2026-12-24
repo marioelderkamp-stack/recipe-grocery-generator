@@ -1,0 +1,24 @@
+.bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.field {
+  flex: 1;
+}
+
+.field > input {
+  min-height: 44px;
+}
+
+.add {
+  flex-shrink: 0;
+  width: 44px;
+  padding: 0;
+}
+
+.add svg {
+  width: 18px;
+  height: 18px;
+}

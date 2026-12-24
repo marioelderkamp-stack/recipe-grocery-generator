@@ -1,0 +1,103 @@
+.list {
+  padding-top: 18px;
+}
+
+.hint {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Always three equal columns, whatever is in them. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.title {
+  margin-bottom: 6px;
+  overflow: hidden;
+  color: var(--label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.items,
+.none {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.none {
+  padding: 10px 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.items > li + li {
+  border-top: 1px solid var(--line-row);
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 6px;
+  min-height: 34px;
+  padding: 7px 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item:has(:focus-visible) {
+  outline: 2px solid var(--sage);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.house {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--sage);
+  border-radius: 50%;
+  color: var(--sage);
+}
+
+.name {
+  font-size: 12.5px;
+  line-height: 1.3;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  grid-column: 2;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+/* Crossed off, but still readable: under Suggesties that's how everything starts. */
+.item:has(:checked) {
+  color: var(--muted);
+}
+
+.item:has(:checked) .house {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--sage) 55%, var(--panel));
+  color: #fff;
+}
+
+.item:has(:checked) .name {
+  text-decoration: line-through;
+}

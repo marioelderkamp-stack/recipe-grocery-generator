@@ -1,0 +1,84 @@
+.ingredient {
+  padding: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* The same halves as the header above the list. */
+.row {
+  display: grid;
+  grid-template-columns: 26px 26px minmax(0, 1fr) 50%;
+  align-items: center;
+  column-gap: 4px;
+  min-height: 40px;
+}
+
+.usage {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.usage > *,
+.edit,
+.save {
+  --reach-x: 30px;
+}
+
+.delete {
+  color: var(--rust);
+}
+
+.cancel {
+  color: var(--muted);
+}
+
+.name {
+  margin-left: 6px;
+  font-size: 14px;
+  line-height: 1.3;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.nameField {
+  padding: 6px;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  color: var(--label);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.values > span {
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-family: var(--mono);
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 11.5px;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+}

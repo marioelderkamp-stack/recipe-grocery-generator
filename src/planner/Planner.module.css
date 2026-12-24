@@ -1,0 +1,104 @@
+/* Sideways is for swiping to another week, see usePlannerGestures. */
+.planner {
+  touch-action: pan-y;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.square {
+  flex-shrink: 0;
+  width: 44px;
+  padding: 0;
+}
+
+.square svg {
+  width: 18px;
+  height: 18px;
+}
+
+.week {
+  text-align: center;
+}
+
+.week > h2 {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.week > p {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.generate {
+  flex: 1;
+}
+
+.generate,
+.review {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 374px) {
+  .review > svg {
+    display: none;
+  }
+}
+
+@media (max-width: 344px) {
+  .generate > svg {
+    display: none;
+  }
+}
+
+.hint {
+  width: 100%;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.soon {
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.removeZone {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 6px 18px rgb(35 40 35 / 35%);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background-color 120ms ease;
+}
+
+.removeZone[data-over] {
+  background: var(--rust);
+}

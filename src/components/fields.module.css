@@ -1,0 +1,72 @@
+/* What form fields look like, wherever they are. */
+
+.field + .field {
+  margin-top: 14px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--label);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--rust);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--rust);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* With a magnifying glass in front. */
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search > svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  margin: auto 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search > input {
+  padding-left: 34px;
+  appearance: none;
+}
+
+.search > input::-webkit-search-cancel-button {
+  width: 26px;
+  height: 26px;
+  margin: 0 -4px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6a59' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 15px no-repeat;
+  appearance: none;
+}

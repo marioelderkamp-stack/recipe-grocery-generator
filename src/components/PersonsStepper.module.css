@@ -1,0 +1,25 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.step {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+
+.number {
+  min-width: 18px;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+}

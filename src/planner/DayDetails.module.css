@@ -1,0 +1,63 @@
+.details {
+  padding: 0 4px 18px 58px;
+}
+
+.dish {
+  --course: var(--sage-text);
+}
+
+.dish[data-course="Bijgerecht"] {
+  --course: var(--purple-text);
+
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--course);
+}
+
+.heading > h4 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.edit {
+  color: inherit;
+}
+
+.vegetables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.vegetables > span {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.amounts {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.instructions {
+  margin-top: 8px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+}

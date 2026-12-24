@@ -1,0 +1,74 @@
+/* The look of a handwritten pantry ledger. DESIGN.md explains when to use what. */
+
+:root {
+  --paper: #eeebe2;
+  --panel: #f7f5ee;
+  --field: #fff;
+
+  --ink: #232823;
+  --body: #4a4e42;
+  --label: #5c5f52;
+  --muted: #6e6a59;
+  --faint: #b9b29c;
+
+  --line: #c9c2ae;
+  --line-soft: #e1dcc9;
+  --line-row: rgb(35 40 35 / 8%);
+  --track: #ddd6c4;
+
+  --sage: #5c7a5e;
+  --rust: #a75135;
+  --blue: #4c7a9e;
+  --purple: #8b5fa6;
+  --mustard: #846526;
+
+  /* The same colours a shade darker, for text: on paper the ones above fall short of a 4.5:1 contrast. */
+  --sage-text: #506a52;
+  --blue-text: #446d8d;
+  --purple-text: #81589a;
+
+  --display: "Abril Fatface", serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Only for what floats above the page: menus, suggestions, dialogs. */
+  --shadow-menu: 0 4px 12px rgb(35 40 35 / 15%);
+  --shadow-dialog: 0 8px 32px rgb(35 40 35 / 18%);
+}
+
+/* Per shop: its own colour, that colour as a backdrop for the list, and the brand's for the button. */
+[data-store="lidl"] {
+  --store: var(--mustard);
+  --store-tint: rgb(201 154 58 / 16%);
+  --store-heading: rgb(201 154 58 / 55%);
+  --store-button: #fff200;
+  --store-button-text: #015aa2;
+}
+
+[data-store="ah"] {
+  --store: var(--blue);
+  --store-tint: rgb(76 122 158 / 14%);
+  --store-heading: rgb(76 122 158 / 50%);
+  --store-button: #179eda;
+  --store-button-text: #fff;
+}
+
+[data-store="ekoplaza"] {
+  --store: var(--purple);
+  --store-tint: rgb(139 95 166 / 14%);
+  --store-heading: rgb(139 95 166 / 50%);
+  --store-button: #581b5e;
+  --store-button-text: #fff;
+}
+
+[data-store="other"],
+[data-store="all"] {
+  --store: var(--line);
+  --store-tint: #edeae0;
+  --store-heading: rgb(35 40 35 / 8%);
+  --store-button: var(--ink);
+  --store-button-text: #fff;
+}
+
+[data-tag="veg"] { --tag: var(--sage); --tag-text: var(--sage-text); }
+[data-tag="vlees"] { --tag: var(--rust); --tag-text: var(--rust); }
+[data-tag="vis"] { --tag: var(--blue); --tag-text: var(--blue-text); }

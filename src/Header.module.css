@@ -1,0 +1,99 @@
+.header {
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The title is centred on the page, not in what the menu button leaves. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 720px;
+  min-height: 44px;
+  margin: 0 auto;
+}
+
+.bar > h1 {
+  max-width: calc(100% - 104px);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: min(6px, 1.5vw);
+  max-width: 100%;
+  min-height: 44px;
+  font-family: var(--display);
+  font-size: min(20px, 5.4vw);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.title > svg {
+  flex-shrink: 0;
+  width: min(32px, 8vw);
+  color: var(--sage);
+}
+
+.title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+}
+
+.menu {
+  position: absolute;
+  z-index: 31;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow: var(--shadow-dialog);
+}
+
+.menu > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu button[aria-current] {
+  background: var(--panel);
+}
+
+.menu svg {
+  color: var(--sage);
+}

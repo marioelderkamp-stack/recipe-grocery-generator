@@ -1,0 +1,73 @@
+.picker {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--field);
+  color: inherit;
+}
+
+.picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.cancel {
+  --reach-x: 40px;
+
+  padding: 6px;
+  color: var(--ink);
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.results > li {
+  border-bottom: 1px solid var(--paper);
+}
+
+.results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  text-align: left;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.minutes {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.nothing {
+  padding: 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+}

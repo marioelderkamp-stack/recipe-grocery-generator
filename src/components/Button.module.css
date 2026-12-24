@@ -1,0 +1,123 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.button svg {
+  flex-shrink: 0;
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sage {
+  background: var(--sage);
+}
+
+.rust {
+  background: var(--rust);
+}
+
+.purple {
+  background: var(--purple);
+}
+
+.plain {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .button {
+    transition: translate 150ms ease;
+  }
+
+  .button:hover:not(:disabled) {
+    translate: 0 -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+/* The icon takes up little room in a row, but a finger gets 44 by 44 pixels. Icons that sit close together
+   set a smaller --reach-x, so that the one never responds to a tap on the other. */
+.icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 3px;
+  border-radius: 8px;
+  color: var(--sage);
+}
+
+.icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--reach-x, 44px);
+  height: var(--reach-y, 44px);
+  translate: -50% -50%;
+}
+
+.icon:disabled {
+  opacity: 0.4;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  --chip: var(--sage);
+  --chip-text: var(--sage-text);
+
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chip[data-tag] {
+  --chip: var(--tag);
+  --chip-text: var(--tag-text);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--chip);
+  background: color-mix(in srgb, var(--chip) 13%, var(--field));
+  color: var(--chip-text);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+}

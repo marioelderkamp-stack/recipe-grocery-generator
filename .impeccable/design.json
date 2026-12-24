@@ -1,30 +1,30 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-26T00:00:00Z",
+  "generatedAt": "2026-12-24T00:00:00Z",
   "title": "Design System: Kookplan",
   "extensions": {
     "colorMeta": {
       "sage": { "role": "primary", "displayName": "Sage", "canonical": "#5C7A5E", "tonalRamp": ["#202420", "#344135", "#4b624c", "#5c7a5e", "#829983", "#abbaab", "#cbd4ca", "#e7ebe6"] },
-      "mustard": { "role": "categorical", "displayName": "Mustard (Lidl tint/decorative)", "canonical": "#C99A3A", "tonalRamp": ["#31291a", "#644f25", "#9e7a31", "#c99a3a", "#d5b168", "#e2ca99", "#ebddbf", "#f4eee1"] },
-      "mustard-badge": { "role": "categorical", "displayName": "Mustard Badge (Lidl badge text/border/fill)", "canonical": "#846526", "tonalRamp": ["#140f06", "#392c10", "#5f481b", "#846526", "#9e8654", "#b8a682", "#d2c7b0", "#ede8de"], "note": "Accessible-contrast darkening of mustard, used only for the Lidl store badge's text/border/bio-fill (WCAG AA 4.5:1 on paper and white)." },
+      "mustard-tint": { "role": "categorical", "displayName": "Mustard (Lidl, backdrop)", "canonical": "#C99A3A", "tonalRamp": ["#31291a", "#644f25", "#9e7a31", "#c99a3a", "#d5b168", "#e2ca99", "#ebddbf", "#f4eee1"] },
+      "mustard": { "role": "categorical", "displayName": "Mustard (Lidl)", "canonical": "#846526", "tonalRamp": ["#140f06", "#392c10", "#5f481b", "#846526", "#9e8654", "#b8a682", "#d2c7b0", "#ede8de"], "note": "Dark enough for text (WCAG AA 4.5:1 on paper and white), unlike mustard-tint." },
       "rust": { "role": "categorical", "displayName": "Rust (vlees / destructive)", "canonical": "#A75135", "tonalRamp": ["#190c08", "#482317", "#783a26", "#a75135", "#ba7660", "#cc9b8b", "#dfc0b6", "#f2e5e1"], "note": "Darkened from an earlier lighter value to meet WCAG AA 4.5:1 on paper (was ~4.0:1)." },
-      "ah-blue": { "role": "categorical", "displayName": "AH Blue (vis / Albert Heijn)", "canonical": "#4C7A9E", "tonalRamp": ["#1d242a", "#2d4151", "#3f627d", "#4c7a9e", "#7699b4", "#a3bacb", "#c6d4dd", "#e5ebed"] },
-      "ekoplaza-purple": { "role": "categorical", "displayName": "Ekoplaza Purple", "canonical": "#8B5FA6", "tonalRamp": ["#27202b", "#483554", "#6e4d83", "#8b5fa6", "#a684ba", "#c3adcf", "#d9ccdf", "#ede7ee"] },
+      "blue": { "role": "categorical", "displayName": "Blue (vis / Albert Heijn)", "canonical": "#4C7A9E", "tonalRamp": ["#1d242a", "#2d4151", "#3f627d", "#4c7a9e", "#7699b4", "#a3bacb", "#c6d4dd", "#e5ebed"] },
+      "purple": { "role": "categorical", "displayName": "Purple (Ekoplaza / side dishes / AI import)", "canonical": "#8B5FA6", "tonalRamp": ["#27202b", "#483554", "#6e4d83", "#8b5fa6", "#a684ba", "#c3adcf", "#d9ccdf", "#ede7ee"] },
       "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#EEEBE2", "tonalRamp": ["#373635", "#74736f", "#bab7b1", "#eeebe2", "#f1efe7", "#f4f3ed", "#f6f6f1", "#f9f8f5"] }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "App title only." },
-      "headline": { "displayName": "Headline", "purpose": "Section titles (Boodschappenlijst, Recepten beheren)." },
+      "headline": { "displayName": "Headline", "purpose": "The title of a screen (Recepten beheren)." },
       "title": { "displayName": "Title", "purpose": "Card/modal headings, week label, day numbers." },
       "body": { "displayName": "Body", "purpose": "Recipe names, form labels, general UI copy." },
       "label": { "displayName": "Label / Ledger Mono", "purpose": "Dates, quantities, prep time, counts — anything numeric." }
     },
     "shadows": [
-      { "name": "float", "value": "0 4px 10px rgba(35,40,35,0.12)", "purpose": "Used for the ingredient-autocomplete dropdown. Standard shadow for content that floats over the page without commanding full attention." },
-      { "name": "lift", "value": "0 8px 32px rgba(35,40,35,0.18)", "purpose": "Used for modal panels." }
+      { "name": "menu", "value": "0 4px 12px rgba(35,40,35,0.15)", "purpose": "Suggestions under a field: floats over the page without commanding full attention." },
+      { "name": "dialog", "value": "0 8px 32px rgba(35,40,35,0.18)", "purpose": "Dialogs, the header menu and the message at the bottom." }
     ],
     "breakpoints": [
-      { "name": "header-collapse", "maxWidth": "380px", "purpose": "Below this width the header's nav buttons shrink from 148px to 118px and the app title truncates with an ellipsis, to avoid overflow on the smallest supported phones." }
+      { "name": "narrow-phone", "maxWidth": "374px", "purpose": "Below this width a few buttons give up their icon. Everything fits from 320px." }
     ]
   },
   "components": [
@@ -34,15 +34,15 @@
       "refersTo": "button-primary",
       "description": "Main call-to-action per screen (e.g. 'Maak weekplan', 'Recept opslaan').",
       "html": "<button class=\"ds-btn-primary\">Recept opslaan</button>",
-      "css": ".ds-btn-primary { background: #232823; color: #EEEBE2; font-family: 'Inter', system-ui, sans-serif; font-size: 14.5px; font-weight: 600; padding: 13px 16px; border-radius: 10px; border: none; cursor: pointer; transition: transform 0.15s ease; } .ds-btn-primary:hover { transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #5C7A5E; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { background: #232823; color: #EEEBE2; font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; cursor: pointer; transition: translate 150ms ease; } .ds-btn-primary:hover { translate: 0 -1px; } .ds-btn-primary:focus-visible { outline: 2px solid #5C7A5E; outline-offset: 2px; }"
     },
     {
-      "name": "Nav / Icon Button",
+      "name": "Plain Button",
       "kind": "button",
-      "refersTo": "button-nav",
-      "description": "Week navigation arrows, header buttons, the lock toggle in its unlocked state.",
-      "html": "<button class=\"ds-btn-nav\">Ingrediënten</button>",
-      "css": ".ds-btn-nav { background: #F7F5EE; color: #232823; font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 600; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9C2AE; cursor: pointer; transition: transform 0.15s ease; } .ds-btn-nav:hover { transform: translateY(-1px); } .ds-btn-nav:focus-visible { outline: 2px solid #5C7A5E; outline-offset: 2px; }"
+      "refersTo": "button-plain",
+      "description": "Everything next to the main action: the week arrows, 'Beoordeel', the lock in its unlocked state.",
+      "html": "<button class=\"ds-btn-plain\">Annuleren</button>",
+      "css": ".ds-btn-plain { background: #F7F5EE; color: #232823; font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9C2AE; cursor: pointer; transition: translate 150ms ease; } .ds-btn-plain:hover { translate: 0 -1px; } .ds-btn-plain:focus-visible { outline: 2px solid #5C7A5E; outline-offset: 2px; }"
     },
     {
       "name": "Filter Chip",
@@ -50,7 +50,7 @@
       "refersTo": "chip-filter",
       "description": "Tag filter pills in the Recepten list (Alle / Vegetarisch / Vlees / Vis).",
       "html": "<button class=\"ds-chip ds-chip--active\">Vegetarisch</button>",
-      "css": ".ds-chip { padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1.5px solid #C9C2AE; background: #FFFFFF; color: #5C5F52; } .ds-chip--active { border-color: #5C7A5E; background: rgba(92,122,94,0.13); color: #5C7A5E; }"
+      "css": ".ds-chip { padding: 5px 12px; border-radius: 20px; min-height: 32px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid #C9C2AE; background: #FFFFFF; color: #5C5F52; } .ds-chip--active { border-color: #5C7A5E; background: rgba(92,122,94,0.13); color: #506A52; }"
     },
     {
       "name": "List Row",
@@ -58,13 +58,13 @@
       "refersTo": "list-row",
       "description": "The repeating skeleton used by the day grid, Recepten list, and Ingrediënten list: icon/indicator left, content middle, action right, flat with a bottom border.",
       "html": "<div class=\"ds-row\"><span class=\"ds-row__dot\"></span><span class=\"ds-row__content\">Linzen-tomatenstoof</span><span class=\"ds-row__meta\">35 min</span></div>",
-      "css": ".ds-row { display: flex; align-items: center; gap: 10px; padding: 13px 4px; border-bottom: 1px solid #C9C2AE; } .ds-row__dot { width: 7px; height: 7px; border-radius: 50%; background: #5C7A5E; flex-shrink: 0; } .ds-row__content { flex: 1; font-family: 'Inter', system-ui, sans-serif; font-size: 14.5px; font-weight: 500; color: #232823; } .ds-row__meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6E6A59; }"
+      "css": ".ds-row { display: flex; align-items: center; gap: 10px; padding: 13px 4px; border-bottom: 1px solid #C9C2AE; } .ds-row__dot { width: 7px; height: 7px; border-radius: 50%; background: #5C7A5E; flex-shrink: 0; } .ds-row__content { flex: 1; font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; font-weight: 500; color: #232823; } .ds-row__meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6E6A59; }"
     },
     {
       "name": "Store Badge",
       "kind": "custom",
       "refersTo": "store-badge",
-      "description": "Tri-state (bio / non-bio / unavailable) tap-to-cycle badge for Lidl/AH/Ekoplaza availability. Sized to meet the WCAG AA 24x24px touch-target minimum. Shown here in Lidl's accessible badge color (mustard-badge, #846526) rather than canonical mustard.",
+      "description": "Tri-state (bio / non-bio / unavailable) tap-to-cycle badge for Lidl/AH/Ekoplaza availability. Responds to a tap in 44px of height. Shown here for Lidl, unlocked.",
       "html": "<button class=\"ds-badge ds-badge--bio\" style=\"--badge-color:#846526\">L<svg width=\"9\" height=\"9\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"><path d=\"M11 20A7 7 0 0 1 4 13V7a1 1 0 0 1 1-1h6a7 7 0 0 1 7 7 7 7 0 0 1-7 7z\"/></svg></button>",
       "css": ".ds-badge { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 26px; height: 24px; border-radius: 5px; padding: 0 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; border: 1.5px solid var(--badge-color); background: transparent; color: var(--badge-color); } .ds-badge--bio { background: var(--badge-color); color: #fff; }"
     },
@@ -72,14 +72,14 @@
       "name": "Modal",
       "kind": "custom",
       "refersTo": "modal",
-      "description": "Centered panel over a dimmed backdrop, using the 'lift' shadow to read as floating above the page.",
+      "description": "Centered panel over a dimmed backdrop, using the 'dialog' shadow to read as floating above the page.",
       "html": "<div class=\"ds-modal-backdrop\"><div class=\"ds-modal-panel\"><h3 class=\"ds-modal-title\">Recept verwijderen?</h3><p class=\"ds-modal-body\">Weet je zeker dat je dit recept wilt verwijderen?</p></div></div>",
-      "css": ".ds-modal-backdrop { position: fixed; inset: 0; background: rgba(35,40,35,0.55); display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px; } .ds-modal-panel { width: 100%; max-width: 520px; background: #F7F5EE; border: 1px solid #C9C2AE; border-radius: 10px; padding: 20px; box-shadow: 0 8px 32px rgba(35,40,35,0.18); } .ds-modal-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 16px; margin: 0 0 10px; } .ds-modal-body { font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; color: #4A4E42; line-height: 1.5; margin: 0; }"
+      "css": ".ds-modal-backdrop { position: fixed; inset: 0; background: rgba(35,40,35,0.55); display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px; } .ds-modal-panel { width: 100%; max-width: 520px; background: #F7F5EE; border: 1px solid #C9C2AE; border-radius: 10px; padding: 20px; box-shadow: 0 8px 32px rgba(35,40,35,0.18); } .ds-modal-title { font-family: 'Abril Fatface', serif; font-weight: 400; font-size: 18px; margin: 0 0 10px; } .ds-modal-body { font-family: Manrope, system-ui, sans-serif; font-size: 13.5px; color: #4A4E42; line-height: 1.5; margin: 0; }"
     }
   ],
   "narrative": {
     "northStar": "The Pantry Ledger",
-    "overview": "Kookplan reads like a handwritten household inventory book, not a food-delivery app: warm paper tones, a serif display face for headings, and JetBrains Mono standing in for a grocer's tally marks wherever a number appears. The mood is warm and utilitarian: function comes first, but the warm paper background and Fraunces headings keep it from reading as a spreadsheet. Modals and floating panels are lifted off the page with a genuine shadow, not just outlined.",
+    "overview": "Kookplan reads like a handwritten household inventory book, not a food-delivery app: warm paper tones, a serif display face for headings, and JetBrains Mono standing in for a grocer's tally marks wherever a number appears. The mood is warm and utilitarian: function comes first, but the warm paper background and Abril Fatface headings keep it from reading as a spreadsheet. Modals and floating panels are lifted off the page with a genuine shadow, not just outlined.",
     "keyCharacteristics": [
       "Ledger-inspired: mono type for anything numeric, serif for anything read as a heading",
       "One dominant accent (sage), used sparingly and consistently for the same meaning",
@@ -88,10 +88,10 @@
     ],
     "rules": [
       { "name": "The One Accent Rule", "body": "Sage is the only color used to mean \"good / active / go.\" Don't introduce a second general-purpose accent color.", "section": "colors" },
-      { "name": "The Dual-Category Rule", "body": "AH-blue means either the \"vis\" recipe tag or the Albert Heijn store badge, never both in the same context. Don't let a third meaning creep onto this color.", "section": "colors" },
+      { "name": "The Dual-Category Rule", "body": "Blue means either the \"vis\" recipe tag or the Albert Heijn store badge, never both in the same context. Don't let a third meaning creep onto this color.", "section": "colors" },
       { "name": "The Ledger Number Rule", "body": "Any number a user would write down while shopping or cooking renders in JetBrains Mono, smaller and muted compared to surrounding text.", "section": "typography" },
       { "name": "The Page vs. Float Rule", "body": "Content that's part of the normal page flow stays flat (border and tint only). Content that overlays other content gets a shadow. Never add a shadow to something that isn't actually floating above something else.", "section": "elevation" },
-      { "name": "The Accessible-Text Rule", "body": "muted-text, rust, and mustard-badge were each tuned to sit at or above 4.5:1 contrast against paper and panel. When a color carries real text, use the accessible variant rather than a lighter, prettier brand hue that fails contrast.", "section": "colors" }
+      { "name": "The Accessible-Text Rule", "body": "Text has a contrast of at least 4.5:1 against both paper and panel. Sage, blue and purple fall just short on paper, so text in those colors uses the darker sage-text, blue-text and purple-text.", "section": "colors" }
     ],
     "dos": [
       "Do use JetBrains Mono for any number treated as data — never for headings or prose.",
@@ -106,7 +106,7 @@
       "Don't add a shadow to something that isn't actually floating above other content.",
       "Don't introduce a second general-purpose accent color alongside sage.",
       "Don't repurpose rust for anything other than \"vlees\" or a destructive/negative action.",
-      "Don't use AH-blue for a third meaning beyond \"vis\" and \"Albert Heijn.\""
+      "Don't use blue for a third meaning beyond \"vis\" and \"Albert Heijn.\""
     ]
   }
 }

@@ -1,0 +1,63 @@
+.bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.bar[data-kind="side"] {
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* Holding it picks the dish up, so no selecting of text and no menu from the phone itself. */
+.bar[data-dish] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.bar > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.name {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.current {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  box-shadow: var(--shadow-menu);
+  font-size: 14px;
+  text-align: left;
+}

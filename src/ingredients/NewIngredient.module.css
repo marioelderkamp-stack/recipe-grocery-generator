@@ -1,0 +1,14 @@
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.stores > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  color: var(--body);
+  font-size: 12.5px;
+}
