@@ -29,6 +29,12 @@ if (/iPhone|iPad/.test(navigator.userAgent)) {
   document.querySelector("meta[name=viewport]").content += ", maximum-scale=1";
 }
 
+// For opening the app without a connection, see serviceWorker.js. A browser only looks for a new version
+// now and then; asking for it keeps the copy as new as what's on screen.
+if (import.meta.env.PROD) {
+  navigator.serviceWorker?.register("/sw.js").then((registration) => registration.update()).catch(() => {});
+}
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
