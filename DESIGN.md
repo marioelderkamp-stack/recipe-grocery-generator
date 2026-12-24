@@ -215,7 +215,7 @@ The shop's initial (L / AH / E) in a small rounded square. Filled: sold organic,
 A panel of at most 520px over a dimmed page. Closes with the cross, Escape, the back button or a tap beside it, and gives the focus back to where it was.
 
 ### Slider (`groceries/StoreLists.jsx`)
-A thick track with a deliberately oversized sage thumb, so the choice "Meeste bio / Minste ritjes" reads as an important decision, not a minor setting. The labels on either end can be tapped too.
+A thick track with a deliberately oversized sage thumb, so the choice between "Meeste bio", "Meest lidl" and "Complete lijst" reads as an important decision, not a minor setting. The labels can be tapped too.
 
 ### Lock
 A square button. Unlocked: plain, with an open lock. Locked: solid sage, with a closed one. The fill changes, not just the icon, which is what makes the state legible at a glance.

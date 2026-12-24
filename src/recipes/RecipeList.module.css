@@ -59,6 +59,12 @@
   text-align: left;
 }
 
+.name > span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .name small {
   display: block;
   color: var(--purple-text);
