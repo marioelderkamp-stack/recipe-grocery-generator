@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:function": "npx --yes deno@2 check --no-lock --node-modules-dir=none supabase/functions/import-recipe/index.ts",
+    "check:function": "npx --yes deno@2 check --no-lock --node-modules-dir=none supabase/functions/import-recipe/index.ts supabase/functions/refresh-offers/index.ts",
     "backup": "node --env-file-if-exists=.env.local scripts/backup-db.mjs",
     "restore": "node --env-file-if-exists=.env.local scripts/restore-db.mjs"
   },

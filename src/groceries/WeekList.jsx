@@ -1,7 +1,9 @@
 import { House } from "lucide-react";
-import { useApp, useGroceries } from "../state/useApp.js";
+import { offerToShow } from "../lib/offers.js";
+import { useApp, useGroceries, useOffers } from "../state/useApp.js";
 import AddItem from "./AddItem.jsx";
 import AddedItems from "./AddedItems.jsx";
+import { OfferFooter, OfferMark } from "./Offers.jsx";
 import styles from "./WeekList.module.css";
 
 const COLUMNS = { ingredient: "Ingrediënten", usual: "Gebruikelijk", suggestion: "Suggesties" };
@@ -28,12 +30,14 @@ export default function WeekList() {
       ) : (
         <p className={styles.hint}>Plan bij Gerechten kookdagen om deze lijst te vullen.</p>
       )}
+      <OfferFooter items={items} />
     </div>
   );
 }
 
 function Column({ title, items }) {
   const { setCrossedOff } = useApp();
+  const { byIngredient, choices } = useOffers();
   return (
     <section>
       <h3 className={styles.title}>{title}</h3>
@@ -53,6 +57,7 @@ function Column({ title, items }) {
                   <span className={styles.house}><House size={9} strokeWidth={2.5} /></span>
                   <span className={styles.name}>{name}</span>
                   {amount && <span className={styles.amount}>{amount}</span>}
+                  <OfferMark offer={offerToShow(byIngredient.get(id) ?? [], choices)} />
                 </label>
               </li>
             ))}

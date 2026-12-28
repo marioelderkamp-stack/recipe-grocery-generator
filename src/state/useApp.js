@@ -1,5 +1,6 @@
 import { createContext, use, useMemo, useSyncExternalStore } from "react";
 import { groceryItems } from "../lib/groceries.js";
+import { offersForWeek } from "../lib/offers.js";
 import { dishesOf } from "../lib/plan.js";
 
 export const AppContext = createContext(null);
@@ -26,4 +27,14 @@ export function useGroceries() {
     }),
     [plan, weekStart, recipes, ingredients, checkedThisWeek, extrasThisWeek],
   );
+}
+
+// The offers for the week on screen: ingredient id → offers, and what was said about them.
+export function useOffers() {
+  const { offers, offerChoices, ingredients, weekStart, today } = useAppState();
+  const byIngredient = useMemo(
+    () => offersForWeek(offers, ingredients, { weekStart, today }),
+    [offers, ingredients, weekStart, today],
+  );
+  return { byIngredient, choices: offerChoices, today };
 }

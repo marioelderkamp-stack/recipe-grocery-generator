@@ -3,8 +3,9 @@
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { EMPTY_DAY } from "../lib/plan.js";
 import {
-  INGREDIENT_SELECT, PLAN_SELECT, RECIPE_SELECT, dateFromDb, dateToDb, dayFieldsToRow, dayToRow, ingredientFromRow,
-  ingredientToRow, planFromRows, recipeFromRow, recipeIngredientRows, recipeToRow, stapleToInterval,
+  INGREDIENT_SELECT, OFFER_SELECT, PLAN_SELECT, RECIPE_SELECT, dateFromDb, dateToDb, dayFieldsToRow, dayToRow,
+  ingredientFromRow, ingredientToRow, offerFromRow, planFromRows, recipeFromRow, recipeIngredientRows, recipeToRow,
+  stapleToInterval,
 } from "./rows.js";
 
 const TIMEOUT_MS = 10_000;
@@ -103,6 +104,17 @@ export function createApi({ url, key, householdSecret, fetch = globalThis.fetch 
       return { checked, extras };
     },
 
+    // What's on offer, and what was said about it: { [ingredientId]: { [offer key]: boolean } }.
+    async loadOffers() {
+      const [offerRows, choiceRows] = await Promise.all([
+        selectAll(() => db.from("offers").select(OFFER_SELECT).order("ingredient_id").order("store_id").order("product_key")),
+        selectAll(() => db.from("offer_choices").select("ingredient_id,offer_key,approved").order("ingredient_id").order("offer_key")),
+      ]);
+      const offerChoices = {};
+      for (const row of choiceRows) (offerChoices[row.ingredient_id] ??= {})[row.offer_key] = row.approved;
+      return { offers: offerRows.map(offerFromRow), offerChoices };
+    },
+
     // ---------- The week: safe to send twice, see state/sync.js ----------
 
     // Every day in one request, so half a week plan is never saved. All rows carry the same fields.
@@ -122,6 +134,18 @@ export function createApi({ url, key, householdSecret, fetch = globalThis.fetch 
       }
       for (const { weekStart, ingredientId } of items.filter(({ value }) => !value)) {
         await run(db.from("grocery_overrides").delete().eq("week_start", dateToDb(weekStart)).eq("ingredient_id", ingredientId));
+      }
+    },
+
+    // No answer (any more) takes the row away again.
+    async saveOfferChoices(items) {
+      const said = items.filter(({ value }) => value != null);
+      if (said.length > 0) {
+        await run(db.from("offer_choices").upsert(said.map(({ ingredientId, offerKey, value }) =>
+          ({ ingredient_id: ingredientId, offer_key: offerKey, approved: value }))));
+      }
+      for (const { ingredientId, offerKey } of items.filter(({ value }) => value == null)) {
+        await run(db.from("offer_choices").delete().eq("ingredient_id", ingredientId).eq("offer_key", offerKey));
       }
     },
 
@@ -197,7 +221,7 @@ export function createApi({ url, key, householdSecret, fetch = globalThis.fetch 
       if (recipes.length > 0) await run(db.from("recipe_ingredients").upsert(recipes.flatMap(recipeIngredientRows)));
       await run(db.from("recipe_ingredients").delete().eq("ingredient_id", fromId));
       await run(db.from("plan_days").update({ veg_override_ingredient_id: intoId }).eq("veg_override_ingredient_id", fromId));
-      for (const table of ["grocery_checked", "grocery_overrides"]) {
+      for (const table of ["grocery_checked", "grocery_overrides", "offer_choices"]) {
         const weeks = await run(db.from(table).select().eq("ingredient_id", fromId));
         if (weeks.length > 0) {
           await run(db.from(table).upsert(weeks.map((row) => ({ ...row, ingredient_id: intoId })), { ignoreDuplicates: true }));
