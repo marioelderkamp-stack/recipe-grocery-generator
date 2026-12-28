@@ -245,3 +245,55 @@ describe("ingredients", () => {
     expect(fake.db.recipes.Worteltaart.ingredients).toMatchObject([{ ingredientId: "wortel", quantity: "25g" }]);
   });
 });
+
+describe("offers", () => {
+  const offer = {
+    ingredientId: "boter", store: "lidl", key: "lidl:1", name: "Roomboter", quantity: "250 g", priceCents: 199,
+    originalCents: 249, multiQuantity: null, multiCents: null, bio: false, isMain: true, url: null,
+    validFrom: "2026-12-21", validUntil: "2026-12-27",
+  };
+  const cookies = { ...offer, key: "lidl:2", name: "Roomboter koekjes" };
+
+  it("shows an offer on the list once somebody says it's the thing they buy", async () => {
+    await open({ offers: [offer, cookies] });
+    await openTab("Winkel");
+    expect(screen.queryByRole("button", { name: "Aanbieding boter" })).toBeNull();
+
+    await click("Mogelijke aanbiedingen (1)");
+    const review = dialog("Aanbiedingen nakijken");
+    await click("Dit is het: Roomboter", review);
+    await click("Niet dit: Roomboter koekjes", review);
+    await click("Klaar", review);
+    await noDialog();
+
+    // The test data has no shop for butter, so the offer says whose it is.
+    expect(screen.getByRole("button", { name: "Aanbieding boter" }).textContent).toBe("L: €1,99");
+    expect(screen.queryByRole("button", { name: /Mogelijke aanbiedingen/ })).toBeNull();
+    screen.getByRole("link", { name: "PrijsProfeet" });
+    await waitFor(() => expect(fake.db.offerChoices.boter).toEqual({ "lidl:1": true, "lidl:2": false }));
+
+    await openTab("Lijst");
+    screen.getByRole("img", { name: "aanbieding" });
+  });
+
+  it("turns everything down in one go", async () => {
+    await open({ offers: [offer, cookies] });
+    await openTab("Winkel");
+    await click("Mogelijke aanbiedingen (1)");
+    await click("Niets hiervan", dialog("Aanbiedingen nakijken"));
+    await click("Klaar", dialog("Aanbiedingen nakijken"));
+    await noDialog();
+    expect(screen.queryByRole("button", { name: /aanbieding/i })).toBeNull();
+    await waitFor(() => expect(fake.db.offerChoices.boter).toEqual({ "lidl:1": false, "lidl:2": false }));
+  });
+
+  it("takes an answer back with a second tap", async () => {
+    await open({ offers: [offer], offerChoices: { boter: { "lidl:1": true } } });
+    await openTab("Winkel");
+    await click("Aanbieding boter");
+    await click("Dit is het: Roomboter", dialog("boter"));
+    await click("Klaar", dialog("boter"));
+    expect(screen.queryByRole("button", { name: "Aanbieding boter" })).toBeNull();
+    await waitFor(() => expect(fake.db.offerChoices.boter).toEqual({ "lidl:1": null }));
+  });
+});

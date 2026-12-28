@@ -28,6 +28,8 @@ export function createApp({ api, storage, now = () => new Date() }) {
     locked: {}, // week → true
     checked: {}, // week → { [ingredient id]: crossed off or not }
     extras: {}, // week → { [ingredient id]: true if added by hand }
+    offers: [], // what's on offer in the shops, see lib/offers.js
+    offerChoices: {}, // ingredient id → { [offer key]: it is or isn't what we buy }
 
     // On this phone only:
     shopBy: "bio", // how Winkel divides the list: "bio", "trips" (see lib/stores.js) or "all"
@@ -62,9 +64,12 @@ export function createApp({ api, storage, now = () => new Date() }) {
   };
   const loadGroceries = () => fetchGroceries().catch(() => store.set({ offline: true }));
 
+  // Nice to have: without them the rest of the app works as ever.
+  const loadOffers = () => sync.load(api.loadOffers).catch(() => {});
+
   let refreshing = null;
   function refresh() {
-    refreshing ??= Promise.all([sync.load(api.load), fetchGroceries()])
+    refreshing ??= Promise.all([sync.load(api.load), fetchGroceries(), loadOffers()])
       .then(() => store.set({ status: "ready", offline: false }))
       .catch(() => store.set((state) => ({ status: state.status === "ready" ? "ready" : "failed", offline: true })))
       .finally(() => { refreshing = null; });
@@ -154,6 +159,13 @@ export function createApp({ api, storage, now = () => new Date() }) {
   }
   const setCrossedOff = (ingredientId, crossedOff, options) => setForWeek("checked", ingredientId, crossedOff, options);
   const setExtra = (ingredientId, isExtra, options) => setForWeek("extras", ingredientId, isExtra, options);
+
+  // Whether an offer is about the thing this household buys; null takes the answer back.
+  function chooseOffer(ingredientId, offerKey, isIt) {
+    store.set(({ offerChoices }) =>
+      ({ offerChoices: { ...offerChoices, [ingredientId]: { ...offerChoices[ingredientId], [offerKey]: isIt } } }));
+    sync.changed([`offerChoices/${ingredientId}/${offerKey}`]);
+  }
 
   function toggleLock() {
     const { weekStart, locked } = store.get();
@@ -313,6 +325,7 @@ export function createApp({ api, storage, now = () => new Date() }) {
     setShopBy: (shopBy) => store.set({ shopBy }),
     setCrossedOff,
     setExtra,
+    chooseOffer,
     addItem,
     updateNewItem,
     removeNewItem,

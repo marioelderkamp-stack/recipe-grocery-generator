@@ -89,6 +89,16 @@ create table grocery_overrides (
   primary key (week_start, ingredient_id)
 );
 
+-- ---------- Offers ----------
+
+-- Whether a product on offer is what this household means by an ingredient, as said in the app.
+create table offer_choices (
+  ingredient_id uuid not null references ingredients (id) on delete cascade,
+  offer_key text not null,                        -- "<shop>:<PrijsProfeet's number for the product>"
+  approved boolean not null,
+  primary key (ingredient_id, offer_key)
+);
+
 -- ---------- Not used any more ----------
 
 create table ingredient_prices (
@@ -147,3 +157,49 @@ grant select, insert, update, delete on ai_import_log to service_role;
 
 -- The secret itself, the same value as VITE_HOUSEHOLD_SECRET. Only run this by hand, never save it here:
 -- select vault.create_secret('...', 'household_write_secret');
+
+-- What's on offer and could be about one of the ingredients, fetched from PrijsProfeet by the refresh-offers
+-- function. Anyone can read it, only that function writes it. Unlike the plan, these are real dates.
+create table offers (
+  ingredient_id uuid not null references ingredients (id) on delete cascade,
+  store_id text not null references supermarkets (id) on delete cascade,
+  product_key text not null,
+  name text not null,
+  quantity text,
+  price_cents integer not null,
+  original_price_cents integer,
+  multi_quantity integer,
+  multi_price_cents integer,
+  bio boolean not null default false,
+  is_main boolean not null default false,         -- the thing itself, not something with it in
+  url text,
+  valid_from date,
+  valid_until date,
+  fetched_at timestamptz not null default now(),
+  primary key (ingredient_id, store_id, product_key)
+);
+alter table offers enable row level security;
+create policy "public read" on offers for select using (true);
+revoke all on offers from anon, authenticated;
+grant select on offers to anon, authenticated;
+grant select, insert, update, delete on offers to service_role;
+
+-- For the function: is this the household's secret?
+create function household_secret_matches(candidate text) returns boolean
+language sql stable security definer set search_path to '' as $function$
+  select exists (select 1 from vault.decrypted_secrets where name = 'household_write_secret' and decrypted_secret = candidate);
+$function$;
+revoke execute on function household_secret_matches(text) from public, anon, authenticated;
+grant execute on function household_secret_matches(text) to service_role;
+
+-- Every morning, one shop at a time. Run by hand once the function is deployed, with the project's own address:
+-- create extension if not exists pg_cron;
+-- create extension if not exists pg_net with schema extensions;
+-- select cron.schedule('offers-' || store, minute || ' 3 * * *', format($job$
+--   select net.http_post(
+--     url := 'https://<project>.supabase.co/functions/v1/refresh-offers',
+--     headers := jsonb_build_object('Content-Type', 'application/json', 'x-household-secret',
+--       (select decrypted_secret from vault.decrypted_secrets where name = 'household_write_secret')),
+--     body := '{"store": "%s"}'::jsonb)
+-- $job$, store))
+-- from (values ('ah', 10), ('lidl', 20), ('ekoplaza', 30)) as shops (store, minute);

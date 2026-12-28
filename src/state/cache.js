@@ -8,7 +8,7 @@ const KEY = "kookplan.v1";
 const KEEP_WEEKS_FOR_DAYS = 35;
 
 // The parts of the state that are kept.
-export const CACHED = ["recipes", "ingredients", "plan", "locked", "checked", "extras", "shopBy"];
+export const CACHED = ["recipes", "ingredients", "plan", "locked", "checked", "extras", "offers", "offerChoices", "shopBy"];
 
 // Returns { data, waiting }, or null when there's nothing usable.
 export function readCache(storage) {

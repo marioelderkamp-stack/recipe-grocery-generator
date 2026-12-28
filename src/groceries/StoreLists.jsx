@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Leaf } from "lucide-react";
+import { offerToShow } from "../lib/offers.js";
 import { LIST_NAMES, splitByStore } from "../lib/stores.js";
-import { useApp, useAppState, useGroceries } from "../state/useApp.js";
+import { useApp, useAppState, useGroceries, useOffers } from "../state/useApp.js";
+import { OfferButton, OfferFooter } from "./Offers.jsx";
 import ShoppingMode from "./ShoppingMode.jsx";
 import styles from "./StoreLists.module.css";
 
@@ -32,6 +34,7 @@ export default function StoreLists() {
           ))}
         </>
       )}
+      <OfferFooter items={groceries} />
       {shopping && <ShoppingMode {...shopping} onClose={() => setShopping(null)} />}
     </div>
   );
@@ -64,6 +67,7 @@ function ShopBySlider() {
 
 function StoreList({ store, items, onShop }) {
   const { setCrossedOff } = useApp();
+  const { byIngredient, choices } = useOffers();
   return (
     <section className={styles.store} data-store={store}>
       <header>
@@ -77,7 +81,7 @@ function StoreList({ store, items, onShop }) {
       </header>
       <ul>
         {items.map(({ id, name, amount, bio, crossedOff, isExtra }) => (
-          <li key={id}>
+          <li key={id} className={styles.row}>
             <label className={styles.item}>
               <input
                 type="checkbox"
@@ -93,6 +97,7 @@ function StoreList({ store, items, onShop }) {
               <span className={styles.name}>{name}</span>
               <span className={styles.amount}>{amount}</span>
             </label>
+            <OfferButton id={id} name={name} store={store} offer={offerToShow(byIngredient.get(id) ?? [], choices, store)} />
           </li>
         ))}
       </ul>

@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // Every table with its primary key, each one after the tables it refers to, so they can be filled in this
-// order. Leaves out ai_import_log, which nobody but the import-recipe function can read.
+// order. Leaves out ai_import_log, which nobody but the import-recipe function can read, and offers, which
+// are fetched again every morning.
 export const TABLES = {
   supermarkets: "id",
   ingredients: "id",
@@ -15,6 +16,7 @@ export const TABLES = {
   ingredient_availability: "ingredient_id,supermarket_id",
   ingredient_prices: "ingredient_id,supermarket_id",
   ingredient_restock: "ingredient_id",
+  offer_choices: "ingredient_id,offer_key",
   plan_days: "day",
   grocery_checked: "week_start,ingredient_id",
   grocery_overrides: "week_start,ingredient_id",

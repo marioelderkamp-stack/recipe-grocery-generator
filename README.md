@@ -22,12 +22,13 @@ be sure: everything can then be read, but the database refuses to save.
 | `npm test` | The tests; `npm run test:watch` keeps running them |
 | `npm run lint` | Mistakes and accessibility |
 | `npm run build` | The production version, in `dist/`; `npm run preview` serves it, including offline use |
-| `npm run check:function` | Type check of the AI import (needs a connection) |
+| `npm run check:function` | Type check of the two functions (needs a connection) |
 | `npm run backup`, `npm run restore` | See [Backups](#backups) |
 
 ## How it's put together
 
-React, Vite and a Supabase database; there's no server of our own apart from the AI import.
+React, Vite and a Supabase database; there's no server of our own apart from two functions: the AI import and
+the offers.
 
 - `src/lib/`: the rules, as plain functions without React or a database. How a week is planned, what goes on the
   list, which shop something comes from, how amounts add up. Start here to change what the app does.
@@ -39,6 +40,7 @@ React, Vite and a Supabase database; there's no server of our own apart from the
 - `src/serviceWorker.js`: makes the app open without a connection.
 - `supabase/schema.sql`: the whole database.
 - `supabase/functions/import-recipe/`: the AI import.
+- `supabase/functions/refresh-offers/`: fetches the offers.
 
 Things that aren't obvious:
 
@@ -53,6 +55,16 @@ Things that aren't obvious:
   recipes are for six.
 - **A crossed-off item is one thing on both lists**: at home it means "we have this", in the shop "it's in the
   basket".
+
+## Offers
+
+`supabase/functions/refresh-offers` fetches the current offers of the three shops from
+[PrijsProfeet](https://www.prijsprofeet.nl) every morning and keeps what could be about one of the ingredients.
+Under Lijst and Winkel somebody says per product whether it's what the household buys; only those show up as an
+offer. Using PrijsProfeet for free means naming it, with a link, wherever its data is on screen.
+
+The database starts the function, see the end of `supabase/schema.sql`. It's deployed with
+`supabase functions deploy refresh-offers --no-verify-jwt`; there are no secrets to set for it.
 
 ## Deploying
 

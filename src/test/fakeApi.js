@@ -17,8 +17,8 @@ export const makeRecipe = (fields) => ({
   name: fields.id, ...fields,
 });
 
-export function createFakeApi({ recipes = [], ingredients = [], plan = {}, locked = {}, checked = {}, extras = {} } = {}) {
-  const db = copy({ recipes: byId(recipes), ingredients: byId(ingredients), plan, locked, checked, extras });
+export function createFakeApi({ recipes = [], ingredients = [], plan = {}, locked = {}, checked = {}, extras = {}, offers = [], offerChoices = {} } = {}) {
+  const db = copy({ recipes: byId(recipes), ingredients: byId(ingredients), plan, locked, checked, extras, offers, offerChoices });
   const calls = [];
   const holds = {};
   let failure = () => null;
@@ -33,6 +33,10 @@ export function createFakeApi({ recipes = [], ingredients = [], plan = {}, locke
       checked: Object.fromEntries(weeks.map((week) => [week, db.checked[week] ?? {}])),
       extras: Object.fromEntries(weeks.map((week) => [week, db.extras[week] ?? {}])),
     }),
+    loadOffers: () => ({ offers: db.offers, offerChoices: db.offerChoices }),
+    saveOfferChoices: (items) => {
+      for (const { ingredientId, offerKey, value } of items) (db.offerChoices[ingredientId] ??= {})[offerKey] = value;
+    },
     savePlan: (days) => { db.plan = applyChanges(db.plan, Object.fromEntries(days.map(({ day, ...fields }) => [day, fields]))); },
     saveLocked: (weeks) => { for (const { weekStart, value } of weeks) db.locked[weekStart] = value; },
     saveChecked: setWeekValues("checked"),

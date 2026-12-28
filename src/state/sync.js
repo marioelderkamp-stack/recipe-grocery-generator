@@ -57,6 +57,10 @@ export function createSync({ store, api, onRefused }) {
     locked: (paths) => api.saveLocked(weekItems(paths)),
     checked: (paths) => api.saveChecked(weekItems(paths)),
     extras: (paths) => api.saveExtras(weekItems(paths)),
+    offerChoices: (paths) => api.saveOfferChoices(paths.map((path) => {
+      const [, ingredientId, offerKey] = path.split("/");
+      return { ingredientId, offerKey, value: read(store.get(), path) };
+    })),
   };
 
   async function send(kind, paths) {

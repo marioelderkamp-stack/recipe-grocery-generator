@@ -87,3 +87,23 @@ const INGREDIENT_COLUMNS = { name: "name", recipesPerUnit: "recipes_per_unit", a
 export const ingredientToRow = (fields) => Object.fromEntries(
   Object.entries(INGREDIENT_COLUMNS).filter(([field]) => field in fields).map(([field, column]) => [column, fields[field]]),
 );
+
+// Unlike the plan's, these are the real dates.
+export const offerFromRow = (row) => ({
+  ingredientId: row.ingredient_id,
+  store: row.store_id,
+  key: `${row.store_id}:${row.product_key}`,
+  name: row.name,
+  quantity: row.quantity,
+  priceCents: row.price_cents,
+  originalCents: row.original_price_cents,
+  multiQuantity: row.multi_quantity,
+  multiCents: row.multi_price_cents,
+  bio: row.bio,
+  isMain: row.is_main,
+  url: row.url,
+  validFrom: row.valid_from,
+  validUntil: row.valid_until,
+});
+export const OFFER_SELECT = "ingredient_id,store_id,product_key,name,quantity,price_cents,original_price_cents,"
+  + "multi_quantity,multi_price_cents,bio,is_main,url,valid_from,valid_until";
